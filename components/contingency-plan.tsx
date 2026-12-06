@@ -22,7 +22,7 @@ export function ContingencyPlan({ signal }: { signal: TonightWeatherSignal }) {
       <div className="mt-4 grid gap-4 sm:grid-cols-2">
         {rows.map((row) => (
           <div key={row.cue} className="rounded-2xl bg-cream/70 p-4">
-            <p className="text-[11px] uppercase tracking-[0.2em] text-ember">
+            <p className="text-[11px] uppercase tracking-[0.2em] text-gilt-500">
               {row.title}
             </p>
             <p className="mt-2 text-sm leading-relaxed text-ink/80">{row.body}</p>

@@ -1,3 +1,4 @@
+import { hitArea } from "../../../lib/touch-target";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -24,6 +25,7 @@ import {
 } from "../../../lib/place";
 import { SITE_URL, formatChecked, SOCIAL_IMAGE } from "../../../lib/site";
 import { ReportLink } from "../../../components/report-link";
+import { AirportRun } from "../../../components/leave-by";
 
 type Props = { params: Promise<{ id: string }> };
 
@@ -169,10 +171,10 @@ export default async function PlacePage({ params }: Props) {
       <JsonLd data={placeJsonLd} />
       <div className="mx-auto max-w-6xl px-6 pt-8 sm:px-10">
         <nav className="flex items-center justify-between text-[11px] uppercase tracking-[0.2em] text-muted">
-          <Link href="/" className="transition hover:text-ink">
+          <Link href="/" className={`relative transition hover:text-ink ${hitArea}`}>
             ← Èkó Season
           </Link>
-          <Link href="/places" className="transition hover:text-ink">
+          <Link href="/places" className={`relative transition hover:text-ink ${hitArea}`}>
             All places
           </Link>
         </nav>
@@ -224,7 +226,7 @@ export default async function PlacePage({ params }: Props) {
           />
         </figure>
         {place.imageNote ? (
-          <p className="mt-2 border-l-2 border-ember/40 pl-2 text-[10px] uppercase leading-relaxed tracking-[0.1em] text-ember/80">
+          <p className="mt-2 border-l-2 border-ember/40 pl-2 text-[10px] uppercase leading-relaxed tracking-[0.1em] text-alert">
             {place.imageNote}
           </p>
         ) : null}
@@ -296,7 +298,9 @@ export default async function PlacePage({ params }: Props) {
             <p className="mt-4">
               <ReportLink
                 page={`/places/${place.id}`}
-                about="this place closed, moved, has the wrong price or a wrong night"
+                row={place.id}
+                label={place.name}
+                kind="place"
               />
             </p>
           </div>
@@ -346,6 +350,8 @@ export default async function PlacePage({ params }: Props) {
             </div>
           </aside>
         </div>
+
+        <AirportRun area={place.area} />
 
         {suggestions.length > 0 && (
           <section className="mt-16 border-t border-ink/10 pt-10">

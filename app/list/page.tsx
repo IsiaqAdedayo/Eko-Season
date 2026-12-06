@@ -1,3 +1,4 @@
+import { hitArea } from "../../lib/touch-target";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { SiteFooter } from "../../components/site-footer";
@@ -8,8 +9,9 @@ import { getPlace, mapsRoute, type Place } from "../../lib/place";
 import {
   dateRange,
   getShow,
-  naira,
+  priceLabel,
   type ShowEvent,
+  whereLabel,
 } from "../../lib/shows";
 import { shortlistHref, splitIds } from "../../lib/shortlist";
 
@@ -77,16 +79,16 @@ export default async function ListPage({ searchParams }: PageProps) {
     <main className="bg-cream text-ink">
       <div className="mx-auto max-w-4xl px-6 pt-8 sm:px-10">
         <nav className="flex items-center justify-between text-[11px] uppercase tracking-[0.2em] text-muted">
-          <Link href="/" className="transition hover:text-ink">
+          <Link href="/" className={`relative transition hover:text-ink ${hitArea}`}>
             ← Èkó Season
           </Link>
-          <Link href="/places" className="transition hover:text-ink">
+          <Link href="/places" className={`relative transition hover:text-ink ${hitArea}`}>
             Browse places
           </Link>
         </nav>
 
         <header className="mt-10 border-b border-ink/10 pb-8">
-          <p className="text-xs uppercase tracking-[0.3em] text-ember">
+          <p className="text-xs uppercase tracking-[0.3em] text-gilt-500">
             Shared list
           </p>
           <h1 className="mt-3 font-display text-4xl leading-tight sm:text-5xl">
@@ -103,7 +105,7 @@ export default async function ListPage({ searchParams }: PageProps) {
               {shows.length > 0 && (
                 <a
                   href={calendarHref(shows.map((show) => show.id))}
-                  className="inline-flex items-center gap-2 rounded-full border border-ink/15 px-4 py-2 text-xs font-medium transition hover:border-ink/40"
+                  className={`relative inline-flex items-center gap-2 rounded-full border border-ink/15 px-4 py-2 text-xs font-medium transition hover:border-ink/40 ${hitArea}`}
                 >
                   Add these {shows.length === 1 ? "show" : "shows"} to your
                   calendar (.ics)
@@ -127,7 +129,7 @@ export default async function ListPage({ searchParams }: PageProps) {
                   href={route}
                   target="_blank"
                   rel="noreferrer"
-                  className="inline-flex items-center gap-2 rounded-full border border-ink/15 px-4 py-2 text-xs font-medium transition hover:border-ink/40"
+                  className={`relative inline-flex items-center gap-2 rounded-full border border-ink/15 px-4 py-2 text-xs font-medium transition hover:border-ink/40 ${hitArea}`}
                 >
                   Open the route in Maps <span aria-hidden>↗</span>
                 </a>
@@ -144,19 +146,19 @@ export default async function ListPage({ searchParams }: PageProps) {
                 <Link
                   key={place.id}
                   href={`/places/${place.id}`}
-                  className="group flex items-center gap-4 rounded-2xl bg-white/60 p-3 transition hover:bg-white"
+                  className="group flex items-center gap-4 py-2"
                 >
                   <img
                     src={imageUrl(place.gallery[0], 240)}
                     alt={place.name}
                     loading="lazy"
-                    className="h-20 w-20 shrink-0 rounded-xl object-cover"
+                    className="h-16 w-16 shrink-0 rounded-xl object-cover"
                   />
                   <div className="min-w-0 flex-1">
                     <p className="text-[10px] uppercase tracking-[0.2em] text-muted">
                       {place.area}
                     </p>
-                    <p className="mt-0.5 font-display text-lg leading-tight">
+                    <p className="mt-0.5 font-display text-lg leading-tight transition group-hover:text-alert">
                       {place.name}
                     </p>
                     <p className="mt-1 truncate text-xs text-muted">
@@ -185,21 +187,18 @@ export default async function ListPage({ searchParams }: PageProps) {
                   className="flex flex-col gap-2 rounded-2xl bg-ink p-4 text-cream transition hover:bg-ink/90 sm:flex-row sm:items-center sm:justify-between"
                 >
                   <div className="min-w-0">
-                    <p className="text-[10px] uppercase tracking-[0.2em] text-gold">
+                    <p className="text-[10px] uppercase tracking-[0.2em] text-gilt-300">
                       {dateRange(show)}
                     </p>
                     <p className="mt-1 font-display text-lg leading-tight">
                       {show.title}
                     </p>
                     <p className="mt-1 text-xs text-cream/55">
-                      {show.venue}
-                      {show.area ? `, ${show.area}` : ""}
+                      {whereLabel(show)}
                     </p>
                   </div>
-                  <p className="shrink-0 text-sm text-cream/80 sm:text-right">
-                    {show.priceFrom != null
-                      ? `From ${naira(show.priceFrom)}`
-                      : "Price not published"}
+                  <p className="shrink-0 text-sm text-cream/90 sm:text-right">
+                    {priceLabel(show)}
                   </p>
                 </Link>
               ))}

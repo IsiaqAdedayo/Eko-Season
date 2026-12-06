@@ -1,0 +1,123 @@
+{
+  "source": "Open-Meteo Historical Weather API (ERA5 reanalysis, CC BY 4.0)",
+  "sourceUrl": "https://open-meteo.com/en/docs/historical-weather-api",
+  "location": {
+    "name": "Lagos",
+    "lat": 6.5026364,
+    "lon": 3.397651,
+    "elevationM": 8
+  },
+  "period": "1991–2020",
+  "wetDayThresholdMm": 1,
+  "generatedAt": "2026-12-01",
+  "months": [
+    {
+      "month": 1,
+      "highC": 30.9,
+      "lowC": 24.4,
+      "rainMm": 30,
+      "wetDays": 8.7,
+      "daysPerMonth": 31,
+      "years": 30
+    },
+    {
+      "month": 2,
+      "highC": 31.2,
+      "lowC": 25.6,
+      "rainMm": 43,
+      "wetDays": 11.7,
+      "daysPerMonth": 28,
+      "years": 30
+    },
+    {
+      "month": 3,
+      "highC": 30.8,
+      "lowC": 26.3,
+      "rainMm": 86,
+      "wetDays": 19.2,
+      "daysPerMonth": 31,
+      "years": 30
+    },
+    {
+      "month": 4,
+      "highC": 30.3,
+      "lowC": 26.1,
+      "rainMm": 125,
+      "wetDays": 21.3,
+      "daysPerMonth": 30,
+      "years": 30
+    },
+    {
+      "month": 5,
+      "highC": 29.3,
+      "lowC": 25.4,
+      "rainMm": 210,
+      "wetDays": 26.7,
+      "daysPerMonth": 31,
+      "years": 30
+    },
+    {
+      "month": 6,
+      "highC": 27.8,
+      "lowC": 24.4,
+      "rainMm": 285,
+      "wetDays": 28.3,
+      "daysPerMonth": 30,
+      "years": 30
+    },
+    {
+      "month": 7,
+      "highC": 26.8,
+      "lowC": 23.7,
+      "rainMm": 205,
+      "wetDays": 25.2,
+      "daysPerMonth": 31,
+      "years": 30
+    },
+    {
+      "month": 8,
+      "highC": 26.6,
+      "lowC": 23.5,
+      "rainMm": 134,
+      "wetDays": 20.1,
+      "daysPerMonth": 31,
+      "years": 30
+    },
+    {
+      "month": 9,
+      "highC": 27.2,
+      "lowC": 23.8,
+      "rainMm": 195,
+      "wetDays": 25.8,
+      "daysPerMonth": 30,
+      "years": 30
+    },
+    {
+      "month": 10,
+      "highC": 28.2,
+      "lowC": 24.3,
+      "rainMm": 168,
+      "wetDays": 26.9,
+      "daysPerMonth": 31,
+      "years": 30
+    },
+    {
+      "month": 11,
+      "highC": 29.4,
+      "lowC": 25.1,
+      "rainMm": 75,
+      "wetDays": 18.9,
+      "daysPerMonth": 30,
+      "years": 30
+    },
+    {
+      "month": 12,
+      "highC": 30.6,
+      "lowC": 24.8,
+      "rainMm": 31,
+      "wetDays": 10.3,
+      "daysPerMonth": 31,
+      "years": 30
+    }
+  ]
+}

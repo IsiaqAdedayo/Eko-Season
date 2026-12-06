@@ -59,6 +59,13 @@ export type Market = {
   imageAlt: string;
   imageCredit: string;
   imagePage: string;
+  /** Where the claims on this card and its page were read. */
+  sources?: { label: string; url: string }[];
+  /**
+   * The ISO date the claims on this market's page were last read from those
+   * sources. Printed per market, so a page never inherits another's date.
+   */
+  checkedAt: string;
   /**
    * Set when the photograph is not of this market. The card prints it under
    * the image, so a reader is never shown a stock scene as if it were the
@@ -739,20 +746,40 @@ export const markets: Market[] = [
     knownFor: "Clothes, Ankara, lace, shoes, bags",
     note: "One of the oldest and largest markets in West Africa, spread across Nnamdi Azikiwe, Docemo, Balogun and Oluwole. Balogun is the clothing arm: new clothes, fabric by the yard, and tailors who will run something up in a few days. Go with a local if you can, agree the price before anything is cut, and keep your phone out of your hand.",
     bestTime: "Weekday morning — by 2pm the lanes are solid",
+    checkedAt: "2026-12-01",
     image:
       "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f4/IThe_biggest_market_in_West_Africa%2C_dumota_Market%2C_Lagos.jpg/1280px-IThe_biggest_market_in_West_Africa%2C_dumota_Market%2C_Lagos.jpg",
     imageAlt: "A crowded lane of stalls and shoppers in Idumota market, Lagos.",
     imageCredit: "Sir Demo, CC BY-SA 4.0",
     imagePage:
       "https://commons.wikimedia.org/wiki/File:IThe_biggest_market_in_West_Africa,_dumota_Market,_Lagos.jpg",
+    sources: [
+      {
+        label: "Wikipedia — Idumota Market",
+        url: "https://en.wikipedia.org/wiki/Idumota_Market",
+      },
+      {
+        label: "Nairametrics — 10 Lagos markets to buy wholesale clothing (4 Oct 2025)",
+        url: "https://nairametrics.com/2025/10/04/10-lagos-markets-to-buy-wholesale-clothing-for-your-business",
+      },
+      {
+        label: "Guardian — guide to cloth shopping in Lagos (6 Oct 2024)",
+        url: "https://guardian.ng/life/wardrobe-upscale-your-ultimate-guide-to-cloth-shopping-in-lagos",
+      },
+      {
+        label: "Kris Peterson, UC Irvine — Idumota (Distorted), on the pharmaceutical trade",
+        url: "https://faculty.sites.uci.edu/kris/art/photography/idumota-distorted-2007",
+      },
+    ],
   },
   {
     id: "katangua",
     name: "Katangua",
     area: "Abule Egba",
-    knownFor: "Thrift (okrika) — the cheapest clothes in the city",
-    note: "Also spelled Katangowa, and locally just \"Super\" after the bus stop it sits beside on the Lagos–Abeokuta expressway. Almost every stall is second-hand imports, sorted into bales. Monday, Tuesday and Friday are market days, when new bales are opened and the picking is best.",
-    bestTime: "Monday, Tuesday or Friday morning",
+    knownFor: "Thrift (okrika) — second-hand clothes sold by the bale",
+    note: "Also spelled Katangowa, and locally just \"Super\" after the bus stop it sits beside on the Lagos–Abeokuta expressway. Almost every stall is second-hand imports, sorted into bales. New bales are opened on market days — Monday, Tuesday or Friday by most accounts — and that is when the picking is best.",
+    bestTime: "A market morning — Monday, Tuesday or Friday by most accounts",
+    checkedAt: "2026-12-01",
     image:
       "https://upload.wikimedia.org/wikipedia/commons/3/39/Ever-busy_market.jpg",
     imageAlt:
@@ -760,6 +787,20 @@ export const markets: Market[] = [
     imageNote: "Illustrative: a Lagos market street, not Katangua — no photograph of Katangua itself was found on the open-license sources checked, so the card uses a market scene instead.",
     imageCredit: "Dotun55, CC BY-SA 4.0",
     imagePage: "https://commons.wikimedia.org/wiki/File:Ever-busy_market.jpg",
+    sources: [
+      {
+        label: "Guardian — guide to cloth shopping in Lagos (6 Oct 2024)",
+        url: "https://guardian.ng/life/wardrobe-upscale-your-ultimate-guide-to-cloth-shopping-in-lagos",
+      },
+      {
+        label: "The Sun — A day at Katangowa Market (9 Oct 2020)",
+        url: "https://thesun.ng/a-day-at-katangowa-market",
+      },
+      {
+        label: "Nairametrics — 10 Lagos markets to buy wholesale clothing (4 Oct 2025)",
+        url: "https://nairametrics.com/2025/10/04/10-lagos-markets-to-buy-wholesale-clothing-for-your-business",
+      },
+    ],
   },
   {
     id: "yaba",
@@ -768,48 +809,98 @@ export const markets: Market[] = [
     knownFor: "Cheap thrift and new clothes, \"bend down select\"",
     note: "Student-priced fashion next to Tejuosho and Ojuelegba: jeans, jackets, hoodies and dresses, new and used, at prices that assume you will haggle. Stalls set up through the day, so late afternoon and early evening is when the whole market is out.",
     bestTime: "Late afternoon into early evening",
+    checkedAt: "2026-12-01",
     image:
       "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/db/Sunset_at_Yaba_Market%2C_Lagos.jpg/1280px-Sunset_at_Yaba_Market%2C_Lagos.jpg",
     imageAlt: "Yaba market at sunset, with stalls and shoppers along the street.",
     imageCredit: "JayMisra, CC BY-SA 4.0",
     imagePage:
       "https://commons.wikimedia.org/wiki/File:Sunset_at_Yaba_Market,_Lagos.jpg",
+    sources: [
+      {
+        label: "Independent — A glimpse into Yaba second-hand clothing market (10 Feb 2020)",
+        url: "https://independent.ng/a-glimpse-into-yaba-second-hand-clothing-market",
+      },
+      {
+        label: "Guardian — guide to cloth shopping in Lagos (6 Oct 2024)",
+        url: "https://guardian.ng/life/wardrobe-upscale-your-ultimate-guide-to-cloth-shopping-in-lagos",
+      },
+      {
+        label: "Tribune — ‘Bend down select’: top 10 markets for second-hand clothes (17 May 2024)",
+        url: "https://tribuneonlineng.com/bend-down-select-top-10-markets-to-buy-second-hand-clothes-in-lagos",
+      },
+      {
+        label: "Nairametrics — 10 Lagos markets to buy wholesale clothing (4 Oct 2025)",
+        url: "https://nairametrics.com/2025/10/04/10-lagos-markets-to-buy-wholesale-clothing-for-your-business",
+      },
+    ],
   },
   {
     id: "oyingbo",
     name: "Oyingbo",
     area: "Ebute Metta",
     knownFor: "Fish — frozen, imported and smoked",
-    note: "One of the oldest trading hubs in the city, rebuilt in 2015 as a multi-storey complex. Frozen fish from Europe and Asia sits beside locally smoked species, and the prices here tend to set the tone for fish across Lagos. Also meat, fruit and household goods, and it opens late compared with the island markets.",
+    note: "One of the oldest trading hubs in the city, rebuilt in 2015 as a multi-storey complex. Frozen fish from Europe and Asia sits beside locally smoked species, and the prices here tend to set the tone for fish across Lagos. Also meat, fruit and household goods. Trade is heaviest at dawn, when traders buy, with retail picking up after.",
     bestTime: "Early morning for the fish, any day",
+    checkedAt: "2026-12-01",
     image:
       "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/88/Oyingbo_Market%2C_Lagos_Nigeria_2.jpg/1280px-Oyingbo_Market%2C_Lagos_Nigeria_2.jpg",
     imageAlt: "Traders and shoppers inside Oyingbo market, Lagos.",
     imageCredit: "Onikepe32, CC BY-SA 4.0",
     imagePage:
       "https://commons.wikimedia.org/wiki/File:Oyingbo_Market,_Lagos_Nigeria_2.jpg",
+    sources: [
+      {
+        label: "Wikipedia — Oyingbo Market",
+        url: "https://en.wikipedia.org/wiki/Oyingbo_Market",
+      },
+      {
+        label: "Nairametrics — 10 largest markets for buying foodstuff (13 Sep 2025)",
+        url: "https://nairametrics.com/2025/09/13/these-are-the-10-largest-markets-for-buying-foodstuff-in-lagos",
+      },
+      {
+        label: "BusinessDay — 5 Lagos markets where foodstuffs are cheaper (25 Nov 2026)",
+        url: "https://businessday.ng/bd-weekender/article/5-lagos-markets-where-foodstuffs-are-surprisingly-cheaper",
+      },
+    ],
   },
   {
     id: "computer-village",
     name: "Computer Village",
     area: "Ikeja",
     knownFor: "Phones, laptops, repairs and SIM activation",
-    note: "The largest technology market in the country: new and fairly-used phones and laptops, accessories, screens replaced while you wait, and SIM registration desks. Closed on Sundays. Price-check across three shops before you commit, and ask for the warranty in writing.",
+    note: "The largest ICT accessory market in Africa: new and fairly-used phones and laptops, accessories, screens replaced while you wait, and SIM registration desks. Closed on Sundays and public holidays. Price-check across three shops before you commit, and ask for the warranty in writing.",
     bestTime: "Weekday morning, before the afternoon crush",
+    checkedAt: "2026-12-01",
     image:
       "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/23/Computer_Village%2C_Ikeja-_Lagos.jpg/1280px-Computer_Village%2C_Ikeja-_Lagos.jpg",
     imageAlt: "Shop fronts and signage along Computer Village in Ikeja, Lagos.",
     imageCredit: "Tosin Toromade, CC BY-SA 4.0",
     imagePage:
       "https://commons.wikimedia.org/wiki/File:Computer_Village,_Ikeja-_Lagos.jpg",
+    sources: [
+      {
+        label: "Wikipedia — Computer Village",
+        url: "https://en.wikipedia.org/wiki/Computer_Village",
+      },
+      {
+        label: "BusinessDay — Inside Computer Village, Nigeria’s largest phone hub (28 Dec 2020)",
+        url: "https://businessday.ng/lead-story/article/inside-computer-village-nigerias-largest-phone-hub",
+      },
+      {
+        label: "Nairametrics — top Lagos markets for phone accessories (11 Oct 2025)",
+        url: "https://nairametrics.com/2025/10/11/top-lagos-markets-to-buy-affordable-phone-accessories-in-2025",
+      },
+    ],
   },
   {
     id: "trade-fair",
     name: "Trade Fair Complex",
-    area: "Ojo",
+    area: "Badagry expressway",
     knownFor: "Wholesale — cosmetics, hair, jewellery, textiles, car parts",
-    note: "A vast complex on the Badagry expressway, split into sections: auto parts, a China section, textiles and fashion. It is where shopkeepers buy rather than where you browse, but prices drop sharply if you take a carton. Go with a list and a driver who will wait.",
+    note: "A 300-hectare complex on the Lagos–Badagry expressway, divided into sections run by its trade associations: ASPAMDA for auto parts, the Balogun Business Association for textiles and fashion, a jewellery complex and a tools-and-hardware centre. It is where shopkeepers buy rather than where you browse, but prices drop sharply if you take a carton. Go with a list and a driver who will wait.",
     bestTime: "Weekday morning; allow half a day",
+    checkedAt: "2026-12-01",
     image:
       "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/45/Market_place.jpg/1280px-Market_place.jpg",
     imageAlt:
@@ -817,6 +908,20 @@ export const markets: Market[] = [
     imageNote: "Illustrative: a Lagos market street, not Trade Fair — no photograph of the Trade Fair Complex itself was found on the open-license sources checked, so the card uses a market scene instead.",
     imageCredit: "Prowessonovo, CC BY-SA 4.0",
     imagePage: "https://commons.wikimedia.org/wiki/File:Market_place.jpg",
+    sources: [
+      {
+        label: "Lagos International Trade Fair Complex — About us (official)",
+        url: "https://litfcmb.gov.ng/index.php/about-us",
+      },
+      {
+        label: "Wikipedia — Lagos Trade Fair Complex",
+        url: "https://en.wikipedia.org/wiki/Lagos_Trade_Fair_Complex",
+      },
+      {
+        label: "Nairametrics — top Lagos markets for phone accessories (11 Oct 2025)",
+        url: "https://nairametrics.com/2025/10/11/top-lagos-markets-to-buy-affordable-phone-accessories-in-2025",
+      },
+    ],
   },
   {
     id: "mile-12",
@@ -825,26 +930,278 @@ export const markets: Market[] = [
     knownFor: "Foodstuff wholesale — tomatoes, peppers, onions, yam",
     note: "The city's largest perishable market, supplied overnight by trailers from Plateau, Kaduna, Kano and Benue. If you are cooking for a houseful over December, this is where the food is cheapest — in bulk, at dawn, with a vehicle arranged in advance.",
     bestTime: "Before 8am",
+    checkedAt: "2026-12-01",
     image:
       "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e1/Mile_12_market_Lagos_Nigeria.jpg/1280px-Mile_12_market_Lagos_Nigeria.jpg",
     imageAlt: "Produce and stalls at Mile 12 market in Lagos.",
     imageCredit: "Jalol Pempeh, CC BY-SA 4.0",
     imagePage:
       "https://commons.wikimedia.org/wiki/File:Mile_12_market_Lagos_Nigeria.jpg",
+    sources: [
+      {
+        label: "The Nation — Top 10 largest markets to buy foodstuff in Lagos (14 Sep 2025)",
+        url: "https://thenationonlineng.net/top-10-largest-markets-to-buy-foodstuff-in-lagos",
+      },
+      {
+        label: "BusinessDay — 5 Lagos markets where foodstuffs are cheaper (25 Nov 2026)",
+        url: "https://businessday.ng/bd-weekender/article/5-lagos-markets-where-foodstuffs-are-surprisingly-cheaper",
+      },
+      {
+        label: "ColdHubs — Mile 12 International Market",
+        url: "https://coldhubs.com/2023/11/29/2023-11-29-hub-spotlight-mile-12-international-market-lagos-coldhubs",
+      },
+    ],
+  },
+  {
+    id: "ilepo",
+    name: "Ile-Epo",
+    area: "Abule Egba",
+    knownFor: "Foodstuff — yam, rice and garri, wholesale and retail",
+    note: "The staple-food market at Abule Egba on the old Abeokuta road, the corridor produce takes between Ogun State and Lagos. It is known for yam, rice and garri, supplied from several states, and it trades wholesale and retail at once — traders move sacks while households buy by the measure. Some lists file it under Oja Oba; locals dispute that it is the same market, and this guide treats it as its own.",
+    bestTime: "Early morning, while the day's stock is still being broken down",
+    image:
+      "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/bd/Mushin_Oloosa_Market%2C_Ile_epo_Lagos-Nigeria.jpg/1280px-Mushin_Oloosa_Market%2C_Ile_epo_Lagos-Nigeria.jpg",
+    imageAlt:
+      "A dense market street of umbrellas and stalls at Ile-Epo, shoppers and traders moving between them.",
+    imageNote:
+      "Commons files this photograph as “Mushin Oloosa Market, Ile epo, Lagos” — the Ile-Epo market street, under a loose caption.",
+    imageCredit: "Omoeko Media, CC BY-SA 4.0",
+    imagePage:
+      "https://commons.wikimedia.org/wiki/File:Mushin_Oloosa_Market,_Ile_epo_Lagos-Nigeria.jpg",
+    sources: [
+      {
+        label: "Nairametrics — 10 largest markets for buying foodstuff (13 Sep 2025)",
+        url: "https://nairametrics.com/2025/09/13/these-are-the-10-largest-markets-for-buying-foodstuff-in-lagos",
+      },
+      {
+        label: "Wikimedia Commons — Area view of Ile-epo, Oke-Odo LCDA",
+        url: "https://commons.wikimedia.org/wiki/File:Area_view_of_Ile-epo_of_Lagos_State.jpg",
+      },
+    ],
+    checkedAt: "2026-12-01",
   },
   {
     id: "alaba",
     name: "Alaba International",
     area: "Ojo",
     knownFor: "Electronics and home appliances",
-    note: "The electronics counterpart to Trade Fair: sound systems, TVs, fridges, generators, and the repairers who keep them running. Cheaper than the malls and considerably more chaotic. Test anything electrical before it leaves the shop.",
+    note: "The electronics counterpart to Trade Fair, and the largest electronics market in the country: televisions, sound systems, fridges, electrical components, and the repairers who keep them running. Cheaper than the malls and considerably more chaotic. Test anything electrical before it leaves the shop.",
     bestTime: "Weekday morning",
+    checkedAt: "2026-12-01",
     image:
       "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/45/Ojo_Alaba_international_market_Lagos_Electronics_section.jpg/1280px-Ojo_Alaba_international_market_Lagos_Electronics_section.jpg",
     imageAlt: "Electronics shops and stacked goods in the Alaba market section, Lagos.",
     imageCredit: "Kosykelvin, CC BY-SA 4.0",
     imagePage:
       "https://commons.wikimedia.org/wiki/File:Ojo_Alaba_international_market_Lagos_Electronics_section.jpg",
+    sources: [
+      {
+        label: "Wikipedia — Alaba International Market",
+        url: "https://en.wikipedia.org/wiki/Alaba_International_Market",
+      },
+      {
+        label: "Nairametrics — top Lagos markets for phone accessories (11 Oct 2025)",
+        url: "https://nairametrics.com/2025/10/11/top-lagos-markets-to-buy-affordable-phone-accessories-in-2025",
+      },
+    ],
+  },
+  {
+    id: "ladipo",
+    name: "Ladipo",
+    area: "Mushin",
+    knownFor: "Car parts — new, tokunbo, refurbished and aftermarket",
+    note: "The reference point for auto parts in Lagos, and by most accounts the largest in West Africa: engines, gearboxes, body panels and lighting, for almost any make. Ladipo Street and Akinwunmi Lane run through it, around Papa Ajao. New, foreign-used (tokunbo) and refurbished parts sit on the same rows, so ask which one you are being sold — and inspect the part before it leaves the shop.",
+    bestTime:
+      "Weekday morning — the lanes are narrow and the parked cars make them worse by midday",
+    checkedAt: "2026-11-26",
+    image:
+      "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/ce/Ladipo1.jpg/1280px-Ladipo1.jpg",
+    imageAlt:
+      "Rows of shops and stacked car parts in the Ladipo auto market, Mushin, Lagos.",
+    imageCredit: "Splendure8, CC BY-SA 4.0",
+    imagePage: "https://commons.wikimedia.org/wiki/File:Ladipo1.jpg",
+    sources: [
+      {
+        label: "Wikipedia — Ladipo Market",
+        url: "https://en.wikipedia.org/wiki/Ladipo_Market",
+      },
+      {
+        label: "Nairametrics — top auto spare parts markets in Lagos",
+        url: "https://nairametrics.com/2025/09/07/top-7-largest-auto-spare-parts-markets-in-lagos",
+      },
+      {
+        label: "Finelib — Ladipo Auto Spare Parts Market",
+        url: "https://www.finelib.com/knowledge/markets/ladipo-auto-spare-parts-market/index.html",
+      },
+    ],
+  },
+  {
+    id: "sabo",
+    name: "Sabo Market",
+    area: "Ikorodu",
+    knownFor: "Foodstuff, livestock and household goods — a general market",
+    note: "A large general market in Ikorodu, sitting along the Ikorodu-Epe Road with several entrances off the Epe-Itoikin Road and Adeniran Ogunsanya Road. It sells foodstuff in the round — fresh and perishable produce, farm produce, livestock and frozen foods — alongside rice and beans, with textiles, kitchenware and second-hand clothing on the same grounds.",
+    bestTime: "Weekday morning",
+    checkedAt: "2026-12-02",
+    image:
+      "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/45/Market_place.jpg/1280px-Market_place.jpg",
+    imageAlt:
+      "A Lagos market street with stalls and awnings — an illustrative image for Sabo rather than a photograph of the market itself.",
+    imageNote: "Illustrative: a Lagos market street, not Sabo — no photograph of Sabo Market itself was found on the open-license sources checked, so the card uses a market scene instead.",
+    imageCredit: "Prowessonovo, CC BY-SA 4.0",
+    imagePage: "https://commons.wikimedia.org/wiki/File:Market_place.jpg",
+    sources: [
+      {
+        label: "Nairametrics — 10 largest markets for buying foodstuff in Lagos (13 Sep 2025)",
+        url: "https://nairametrics.com/2025/09/13/these-are-the-10-largest-markets-for-buying-foodstuff-in-lagos",
+      },
+    ],
+  },
+  {
+    id: "oko-oba",
+    name: "Oko-Oba Abattoir",
+    area: "Agege",
+    knownFor: "Meat — cattle, goats, sheep and processed meat for butchers and households",
+    note: "Lagos's flagship central abattoir, built in 1992 under Governor Jakande and still the city's main link between livestock suppliers and the butchers, restaurants and households that buy from them. It is divided into sections for live animals, slaughtering and processed meat; slaughter happens daily in front of buyers, and freshly cut beef, goat and mutton is then bundled out to smaller markets, butcher shops and restaurants across the city.",
+    bestTime: "Early morning, while the day's slaughter is still fresh",
+    checkedAt: "2026-12-02",
+    image:
+      "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/45/Market_place.jpg/1280px-Market_place.jpg",
+    imageAlt:
+      "A Lagos market street with stalls and awnings — an illustrative image for Oko-Oba rather than a photograph of the abattoir itself.",
+    imageNote: "Illustrative: a Lagos market street, not Oko-Oba Abattoir — no photograph of the abattoir itself was found on the open-license sources checked, so the card uses a market scene instead.",
+    imageCredit: "Prowessonovo, CC BY-SA 4.0",
+    imagePage: "https://commons.wikimedia.org/wiki/File:Market_place.jpg",
+    sources: [
+      {
+        label: "Nairametrics — 10 largest markets for buying foodstuff in Lagos (13 Sep 2025)",
+        url: "https://nairametrics.com/2025/09/13/these-are-the-10-largest-markets-for-buying-foodstuff-in-lagos",
+      },
+      {
+        label: "Guardian — Lagos commissions multiple projects at Oko-Oba Abattoir (26 May 2024)",
+        url: "https://guardian.ng/business-services/agro-care/lagos-commissions-multiple-projects-at-oko-oba-abattoir",
+      },
+      {
+        label: "Lagos State Ministry of Agriculture — press release on Oko-Oba Abattoir projects (21 May 2024)",
+        url: "https://lagosagric.com/press-release-lagos-state-commissions-multiple-projects-at-oko-oba-abattoir",
+      },
+    ],
+  },
+  {
+    id: "ijora-fish",
+    name: "Ijora Fish Market",
+    area: "Apapa, near the sea port",
+    knownFor: "Seafood — fresh fish, prawns, crabs, lobsters and shellfish",
+    note: "One of Lagos's main seafood hubs, set near the Apapa Sea Port and the PHCN Ijora depot. Most of the fish arrives daily straight from the sea, in trucks or kept alive in tanks — the fish still breathing is the stall's selling point for freshness. Traders negotiate in the way they have for decades, and the stalls hold tilapia, catfish, mackerel and barracuda, with prawns, crabs, lobsters and other shellfish as well.",
+    bestTime: "Early morning, when the day's catch is still coming in",
+    checkedAt: "2026-12-02",
+    image:
+      "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/45/Market_place.jpg/1280px-Market_place.jpg",
+    imageAlt:
+      "A Lagos market street with stalls and awnings — an illustrative image for Ijora Fish rather than a photograph of the market itself.",
+    imageNote: "Illustrative: a Lagos market street, not Ijora Fish — no photograph of the Ijora fish market itself was found on the open-license sources checked, so the card uses a market scene instead.",
+    imageCredit: "Prowessonovo, CC BY-SA 4.0",
+    imagePage: "https://commons.wikimedia.org/wiki/File:Market_place.jpg",
+    sources: [
+      {
+        label: "Nairametrics — 10 largest markets for buying foodstuff in Lagos (13 Sep 2025)",
+        url: "https://nairametrics.com/2025/09/13/these-are-the-10-largest-markets-for-buying-foodstuff-in-lagos",
+      },
+    ],
+  },
+  {
+    id: "ounje-eko",
+    name: "Ounje Eko food markets",
+    area: "Across Lagos — all 57 LGAs and LCDAs",
+    knownFor: "Staple foods at a discount: rice, beans, garri, bread, eggs, tomatoes and pepper",
+    note: "A government initiative launched on 17 March 2024 to bring staple foods to Lagos residents at a 25% discount, set up temporarily across all 57 local government and local council development areas. It was rolled out in two phases — Phase II beginning 1 September 2024 — and was suspended in October 2024 to sort out operational challenges, with resumption dates announced. These are not permanent markets but temporary relief stalls; check whether one is running near you before you walk to one.",
+    bestTime: "When a phase is running — check local announcements",
+    checkedAt: "2026-12-02",
+    image:
+      "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/45/Market_place.jpg/1280px-Market_place.jpg",
+    imageAlt:
+      "A Lagos market street with stalls and awnings — an illustrative image for Ounje Eko rather than a photograph of the temporary markets themselves.",
+    imageNote: "Illustrative: a Lagos market street, not an Ounje Eko stall — these are temporary government markets, and no photograph of one was found on the open-license sources checked, so the card uses a market scene instead.",
+    imageCredit: "Prowessonovo, CC BY-SA 4.0",
+    imagePage: "https://commons.wikimedia.org/wiki/File:Market_place.jpg",
+    sources: [
+      {
+        label: "Nairametrics — 10 largest markets for buying foodstuff in Lagos (13 Sep 2025)",
+        url: "https://nairametrics.com/2025/09/13/these-are-the-10-largest-markets-for-buying-foodstuff-in-lagos",
+      },
+    ],
+  },
+  {
+    id: "oluwo",
+    name: "Oluwo Fish Market",
+    area: "Epe",
+    knownFor: "Fish — the largest fish market in Lagos, seafood and bushmeat",
+    note: "Also called the Epe fish market, and the biggest fish market in Lagos State, set in the coastal town that has been a fishing centre for centuries. Traders here are predominantly women, many of them trading the trade down from previous generations, and the market draws buyers from across the South-West. The stalls hold an extensive spread of fresh seafood, and exotic items such as crocodiles, alligators and bushmeat appear as well.",
+    bestTime: "Early morning, while the day's catch is still fresh",
+    checkedAt: "2026-12-02",
+    image:
+      "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/6a/Oluwo_Fish_Market.jpg/1280px-Oluwo_Fish_Market.jpg",
+    imageAlt: "Fresh fish laid out at Oluwo Fish Market in Epe, Lagos.",
+    imageCredit: "Openworks, CC BY-SA 4.0",
+    imagePage: "https://commons.wikimedia.org/wiki/File:Oluwo_Fish_Market.jpg",
+    sources: [
+      {
+        label: "Nairametrics — 10 largest markets for buying foodstuff in Lagos (13 Sep 2025)",
+        url: "https://nairametrics.com/2025/09/13/these-are-the-10-largest-markets-for-buying-foodstuff-in-lagos",
+      },
+      {
+        label: "Wikipedia — Oluwo fish market",
+        url: "https://en.wikipedia.org/wiki/Oluwo_fish_market",
+      },
+      {
+        label: "Punch — Inside ancient Epe fish market where only women trade (16 Feb 2020)",
+        url: "https://punchng.com/inside-ancient-epe-fish-market-where-only-women-trade",
+      },
+    ],
+  },
+  {
+    id: "makoko",
+    name: "Makoko seafood market",
+    area: "Makoko, Yaba",
+    knownFor: "Seafood — fresh fish, crabs, prawns, oysters, snails and periwinkles from the lagoon",
+    note: "A seafood market on the edge of the Lagos Lagoon in the waterfront settlement of Makoko, one of Lagos's oldest fishing communities. Fishing canoes pull in daily catches straight from the water, and the market grew over decades from the fishing tradition of Makoko families into a commercial supply line for the wider city. It is a place to buy what the lagoon gave up that morning.",
+    bestTime: "Early morning, when the canoes are coming in",
+    checkedAt: "2026-12-02",
+    image:
+      "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/5a/A_happy_fishseller_in_makoko,_Lagos_state-Nigeria.jpg/1280px-A_happy_fishseller_in_makoko,_Lagos_state-Nigeria.jpg",
+    imageAlt: "A fish seller at the Makoko waterfront market, Lagos.",
+    imageCredit: "CEE-HOPE Nigeria, CC BY-SA 4.0",
+    imagePage: "https://commons.wikimedia.org/wiki/File:A_happy_fishseller_in_makoko,_Lagos_state-Nigeria.jpg",
+    sources: [
+      {
+        label: "Nairametrics — 10 largest markets for buying foodstuff in Lagos (13 Sep 2025)",
+        url: "https://nairametrics.com/2025/09/13/these-are-the-10-largest-markets-for-buying-foodstuff-in-lagos",
+      },
+    ],
+  },
+  {
+    id: "mushin",
+    name: "Mushin food markets",
+    area: "Mushin",
+    knownFor: "Foodstuff — vegetables, peppers, onions, grains and provisions across several markets",
+    note: "Mushin holds several markets that together cover most of a food shopper's list. Ajino is the fresh-produce end — vegetables, peppers, onions and other perishables, drawing traders from the North and West. Ojuwoye caters more to provisions and everyday household shopping — grains and general foodstuff. Daleko is the rice market, by most accounts the largest rice market in Lagos, where imported and locally milled rice moves in bulk before being redistributed across the city. The Mushin Fresh Food Agro-Hub at Idi-Oro, launched in 2023, is the state's modern attempt at structuring the trade — dedicated sections for meat, fish, fruit and vegetables, with improved storage.",
+    bestTime: "Early morning, across the markets",
+    checkedAt: "2026-12-02",
+    image:
+      "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/96/Mushin_Market_in_Lagos_Nigeria.jpg/1280px-Mushin_Market_in_Lagos_Nigeria.jpg",
+    imageAlt: "Buying and selling in the Mushin Oloosa market, Lagos.",
+    imageCredit: "Omoeko Media, CC BY-SA 4.0",
+    imagePage: "https://commons.wikimedia.org/wiki/File:Mushin_Market_in_Lagos_Nigeria.jpg",
+    sources: [
+      {
+        label: "Nairametrics — 10 largest markets for buying foodstuff in Lagos (13 Sep 2025)",
+        url: "https://nairametrics.com/2025/09/13/these-are-the-10-largest-markets-for-buying-foodstuff-in-lagos",
+      },
+      {
+        label: "Punch — Lagos reopens five markets in Mushin (17 Nov 2023)",
+        url: "https://punchng.com/photos-lagos-reopens-five-markets-in-mushin",
+      },
+    ],
   },
 ];
 

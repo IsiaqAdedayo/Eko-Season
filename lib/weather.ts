@@ -1,7 +1,9 @@
 /** Weather for Lagos, fetched server-side from Open-Meteo (no key, CC BY 4.0). */
 
-const LAGOS_LAT = 4.674868;
-const LAGOS_LON = 6.280788;
+/** Lagos Island. The old pair here (4.67N, 6.28E) sat in the Niger Delta,
+ * about 250 km from the city the page names. */
+const LAGOS_LAT = 6.5244;
+const LAGOS_LON = 3.3792;
 const LAGOS_TZ = "Africa/Lagos";
 
 /** 900s between polls is enough for a forecast people actually plan around. */

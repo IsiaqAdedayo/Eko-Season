@@ -1,17 +1,25 @@
 "use client";
+import { hitArea } from "../lib/touch-target";
 
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { sections } from "../data/sections";
 import { FILTER_EVENT, type PlaceFilter } from "../lib/filters";
-import { allPlaces, filterPlaces } from "../lib/place";
+import type { CardPlace } from "../lib/place-cards";
+import { filterPlaces } from "../lib/place-taxonomy";
+import { CardGrid } from "./card";
 import { PlaceCard } from "./place-card";
 import { PlaceFilters } from "./place-filters";
 
 /** The home grid is a digest: eight cards, filters still applied in full. */
 const HOME_LIMIT = 8;
 
-export function PlacesSection() {
+/**
+ * The grid itself, given only what a card draws. The records live on the
+ * server (lib/place.ts) and arrive as this projection, so the browser bundle
+ * does not carry every address, note and gallery in the guide.
+ */
+export function PlacesSection({ places }: { places: CardPlace[] }) {
   const [category, setCategory] = useState("all");
   const [area, setArea] = useState("Anywhere");
 
@@ -26,7 +34,10 @@ export function PlacesSection() {
     return () => window.removeEventListener(FILTER_EVENT, onFilter);
   }, []);
 
-  const visible = useMemo(() => filterPlaces(category, area), [category, area]);
+  const visible = useMemo(
+    () => filterPlaces(category, area, places),
+    [category, area, places],
+  );
 
   const shown = visible.slice(0, HOME_LIMIT);
 
@@ -44,7 +55,7 @@ export function PlacesSection() {
       <div className="mx-auto max-w-7xl">
         <div className="flex flex-col gap-6 sm:flex-row sm:items-end sm:justify-between">
           <div>
-            <p className="text-xs uppercase tracking-[0.3em] text-ember">
+            <p className="text-xs uppercase tracking-[0.3em] text-gilt-500">
               {sections.places.eyebrow}
             </p>
             <h2 className="mt-3 font-display text-3xl sm:text-4xl">
@@ -58,11 +69,11 @@ export function PlacesSection() {
             </p>
             <Link
               href={fullListHref}
-              className="mt-2 inline-block text-xs text-ember underline-offset-4 hover:underline"
+              className={`relative mt-2 inline-block text-xs text-alert underline-offset-4 hover:underline ${hitArea}`}
             >
-              {visible.length < allPlaces.length
+              {visible.length < places.length
                 ? `See all ${visible.length} in the full list →`
-                : `See all ${allPlaces.length} places →`}
+                : `See all ${places.length} places →`}
             </Link>
           </div>
         </div>
@@ -75,11 +86,11 @@ export function PlacesSection() {
           showAreas={false}
         />
 
-        <div className="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+        <CardGrid columns={4} className="mt-8">
           {shown.map((place) => (
             <PlaceCard key={place.id} place={place} />
           ))}
-        </div>
+        </CardGrid>
 
         {visible.length > shown.length && (
           <p className="mt-8 text-sm text-muted">

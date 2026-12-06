@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { NAV_LINKS } from "../lib/site";
+import { hitArea } from "../lib/touch-target";
 
 function SearchIcon() {
   return (
@@ -68,7 +69,7 @@ export function SiteHeader() {
   // Growing past the mobile breakpoint hides the panel, so clear the state too —
   // otherwise the bar stays solid with nothing open.
   useEffect(() => {
-    const desktop = window.matchMedia("(min-width: 640px)");
+    const desktop = window.matchMedia("(min-width: 1024px)");
     const onChange = () => desktop.matches && setOpen(false);
     desktop.addEventListener("change", onChange);
     return () => desktop.removeEventListener("change", onChange);
@@ -95,8 +96,10 @@ export function SiteHeader() {
           : "bg-gradient-to-b from-ink/55 via-ink/20 to-transparent text-white"
       }`}
     >
-      <div className="mx-auto flex max-w-7xl items-center gap-6 px-6 py-4 sm:px-10">
-        <Link href="/#top" className="flex items-baseline gap-2">
+      {/* `py-3` around 44px controls keeps the bar at 68px — the height the
+          page spacer below and the home hero's transparent overlay assume. */}
+      <div className="mx-auto flex max-w-7xl items-center gap-6 px-6 py-3 sm:px-10">
+        <Link href="/#top" className={`relative flex items-baseline gap-2 ${hitArea}`}>
           <span className="font-display text-xl leading-none tracking-tight">
             Èkó Season
           </span>
@@ -105,13 +108,13 @@ export function SiteHeader() {
           </span>
         </Link>
 
-        <nav aria-label="Primary" className="ml-auto hidden items-center gap-7 text-xs sm:flex">
+        <nav aria-label="Primary" className="ml-auto hidden items-center gap-5 text-xs lg:flex">
           {NAV_LINKS.map((link) => (
             <Link
               key={link.href}
               href={link.href}
               aria-current={isActive(link.href) ? "page" : undefined}
-              className={`transition ${
+              className={`relative ${hitArea} transition ${
                 isActive(link.href)
                   ? "opacity-100"
                   : "opacity-70 hover:opacity-100"
@@ -122,11 +125,11 @@ export function SiteHeader() {
           ))}
         </nav>
 
-        <div className="ml-auto flex items-center gap-2 sm:ml-0">
+        <div className="ml-auto flex items-center gap-2 lg:ml-0">
           <Link
             href="/search"
             aria-label="Search the guide"
-            className={`flex h-9 items-center gap-2 rounded-full border px-3 text-xs transition ${
+            className={`relative flex h-11 items-center gap-2 rounded-full border px-3 text-xs transition ${hitArea} ${
               solidBar
                 ? "border-ink/15 hover:border-ink/40"
                 : "border-white/30 hover:border-white/70"
@@ -142,13 +145,19 @@ export function SiteHeader() {
             aria-expanded={open}
             aria-controls="mobile-nav"
             aria-label={open ? "Close menu" : "Open menu"}
-            className={`flex h-9 w-9 items-center justify-center rounded-full border transition sm:hidden ${
+            className={`flex h-11 items-center justify-center gap-2 rounded-full border px-3 transition md:px-4 lg:hidden ${
               solidBar
                 ? "border-ink/15 hover:border-ink/40"
                 : "border-white/30 hover:border-white/70"
             }`}
           >
             <MenuIcon open={open} />
+            {/* Below 768 the bar is too tight for a word; from 768 to 1023 the
+                full nav does not fit (it needs about 900px), so the menu button
+                has to read as a menu rather than an unlabelled icon. */}
+            <span className="hidden text-xs md:inline">
+              {open ? "Close" : "Menu"}
+            </span>
           </button>
         </div>
       </div>
@@ -157,7 +166,7 @@ export function SiteHeader() {
         <nav
           id="mobile-nav"
           aria-label="Mobile"
-          className="border-t border-ink/10 bg-cream/95 px-6 pb-4 text-ink backdrop-blur-md sm:hidden"
+          className="border-t border-ink/10 bg-cream/95 px-6 pb-4 text-ink backdrop-blur-md lg:hidden"
         >
           {NAV_LINKS.map((link) => (
             <Link
@@ -165,7 +174,7 @@ export function SiteHeader() {
               href={link.href}
               aria-current={isActive(link.href) ? "page" : undefined}
               className={`flex items-center justify-between border-b border-ink/10 py-3 text-sm last:border-0 ${
-                isActive(link.href) ? "text-ember" : "text-ink/80"
+                isActive(link.href) ? "text-alert" : "text-ink/80"
               }`}
             >
               {link.label}

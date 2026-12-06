@@ -1,6 +1,8 @@
+import { hitArea } from "../lib/touch-target";
 import Link from "next/link";
 import { sections } from "../data/sections";
 import { allPlaces, type Place } from "../lib/place";
+import { CardGrid } from "./card";
 import { PlaceCard } from "./place-card";
 
 /**
@@ -37,7 +39,7 @@ export function EatSection() {
       <div className="mx-auto max-w-7xl">
         <div className="flex flex-col gap-6 sm:flex-row sm:items-end sm:justify-between">
           <div>
-            <p className="text-xs uppercase tracking-[0.3em] text-ember">
+            <p className="text-xs uppercase tracking-[0.3em] text-gilt-500">
               {sections.eat.eyebrow}
             </p>
             <h2 className="mt-3 font-display text-3xl sm:text-4xl">
@@ -52,18 +54,18 @@ export function EatSection() {
             </p>
             <Link
               href="/places?category=eats"
-              className="mt-2 inline-block text-xs text-ember underline-offset-4 hover:underline"
+              className={`relative mt-2 inline-block text-xs text-alert underline-offset-4 hover:underline ${hitArea}`}
             >
               All {eatsCount} places to eat →
             </Link>
           </div>
         </div>
 
-        <div className="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+        <CardGrid className="mt-8">
           {picks.map((place) => (
             <PlaceCard key={place.id} place={place} />
           ))}
-        </div>
+        </CardGrid>
       </div>
     </section>
   );

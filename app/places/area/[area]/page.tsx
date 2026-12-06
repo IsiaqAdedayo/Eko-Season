@@ -1,8 +1,10 @@
+import { hitArea } from "../../../../lib/touch-target";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { SiteFooter } from "../../../../components/site-footer";
 import { ShortlistButton } from "../../../../components/shortlist";
+import { CardGrid } from "../../../../components/card";
 import { PlaceCard } from "../../../../components/place-card";
 import { AreaMap } from "../../../../components/area-map";
 import {
@@ -89,11 +91,11 @@ function dishList(corridorId: CorridorId) {
                 <p className="text-[10px] uppercase tracking-[0.2em] text-muted">
                   {dish.kind === "plate" ? "Plate" : "Snack"} · {venue?.name}
                 </p>
-                <p className="mt-0.5 font-display text-lg leading-tight group-hover:text-gold transition">
+                <p className="mt-0.5 font-display text-lg leading-tight group-hover:text-gilt-500 transition">
                   {dish.name}
                 </p>
                 <p className="mt-1 text-xs text-muted line-clamp-2">{dish.note ?? ""}</p>
-                <p className="mt-2 text-[11px] text-gold">
+                <p className="mt-2 text-[11px] text-gilt-500">
                   Read about it →
                 </p>
               </div>
@@ -144,7 +146,7 @@ function landmarksSection(landmarks: Place[]) {
               )}
               <div className="p-4">
                 <p className="text-[10px] uppercase tracking-[0.2em] text-muted">{place.area}</p>
-                <p className="mt-1 font-display text-lg leading-tight group-hover:text-gold transition">
+                <p className="mt-1 font-display text-lg leading-tight group-hover:text-gilt-500 transition">
                   {place.name}
                 </p>
                 <p className="mt-1 text-xs text-ink/75 line-clamp-2">{place.note}</p>
@@ -185,7 +187,7 @@ function priceMixTable(places: Place[]) {
 
   return (
     <div className="mt-14 rounded-2xl border border-ink/10 bg-cream/70 p-5">
-      <p className="text-[11px] uppercase tracking-[0.2em] text-ember font-medium">
+      <p className="text-[11px] uppercase tracking-[0.2em] text-gilt-500 font-medium">
         Price mix — {total} places
       </p>
       <p className="mt-1 text-xs text-muted">
@@ -288,10 +290,10 @@ export default async function AreaPage({ params }: Props) {
     <main className="bg-cream text-ink">
       <div className="mx-auto max-w-7xl px-6 pt-8 sm:px-10">
         <nav className="flex items-center justify-between text-[11px] uppercase tracking-[0.2em] text-muted">
-          <Link href="/" className="transition hover:text-ink">
+          <Link href="/" className={`relative transition hover:text-ink ${hitArea}`}>
             ← Èkó Season
           </Link>
-          <Link href="/places" className="transition hover:text-ink">
+          <Link href="/places" className={`relative transition hover:text-ink ${hitArea}`}>
             All places
           </Link>
         </nav>
@@ -398,7 +400,7 @@ export default async function AreaPage({ params }: Props) {
         </div>
 
         <section className="mt-14 rounded-2xl border border-ink/10 bg-white/60 p-6">
-          <p className="text-[11px] uppercase tracking-[0.2em] text-ember font-medium">
+          <p className="text-[11px] uppercase tracking-[0.2em] text-gilt-500 font-medium">
             A simple day here
           </p>
           <p className="mt-1 text-sm text-muted">
@@ -408,19 +410,19 @@ export default async function AreaPage({ params }: Props) {
 
           <dl className="mt-5 grid gap-4 sm:grid-cols-3">
             <div className="flex flex-col gap-1">
-              <dt className="text-[11px] uppercase tracking-[0.2em] text-ember font-medium">
+              <dt className="text-[11px] uppercase tracking-[0.2em] text-gilt-500 font-medium">
                 Morning
               </dt>
               <dd className="text-sm text-ink/80">{copy.suggestedDay.morning}</dd>
             </div>
             <div className="flex flex-col gap-1">
-              <dt className="text-[11px] uppercase tracking-[0.2em] text-ember font-medium">
+              <dt className="text-[11px] uppercase tracking-[0.2em] text-gilt-500 font-medium">
                 Afternoon
               </dt>
               <dd className="text-sm text-ink/80">{copy.suggestedDay.afternoon}</dd>
             </div>
             <div className="flex flex-col gap-1">
-              <dt className="text-[11px] uppercase tracking-[0.2em] text-ember font-medium">
+              <dt className="text-[11px] uppercase tracking-[0.2em] text-gilt-500 font-medium">
                 Evening
               </dt>
               <dd className="text-sm text-ink/80">{copy.suggestedDay.evening}</dd>
@@ -439,11 +441,11 @@ export default async function AreaPage({ params }: Props) {
               </span>
             </div>
 
-            <div className="mt-5 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+            <CardGrid className="mt-5">
               {block.places.map((place) => (
                 <PlaceCard key={place.id} place={place} />
               ))}
-            </div>
+            </CardGrid>
           </section>
         ))}
 

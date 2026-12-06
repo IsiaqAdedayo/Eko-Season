@@ -76,7 +76,7 @@ export function BudgetPlanner({ shows }: Props) {
     <div className="rounded-3xl border border-ink/10 bg-white/60 p-5 sm:p-6">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <p className="text-[11px] uppercase tracking-[0.2em] text-ember">
+          <p className="text-[11px] uppercase tracking-[0.2em] text-gilt-500">
             Budget
           </p>
           <h2 className="mt-1 font-display text-2xl">What tonight costs</h2>

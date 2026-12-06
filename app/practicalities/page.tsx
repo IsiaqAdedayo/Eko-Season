@@ -1,3 +1,4 @@
+import { hitArea } from "../../lib/touch-target";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { SiteFooter } from "../../components/site-footer";
@@ -96,16 +97,16 @@ export default function PracticalitiesPage() {
     <main className="bg-cream text-ink">
       <div className="mx-auto max-w-3xl px-6 pt-8 pb-20 sm:px-10">
         <nav className="flex items-center justify-between text-[11px] uppercase tracking-[0.2em] text-muted">
-          <Link href="/" className="transition hover:text-ink">
+          <Link href="/" className={`relative transition hover:text-ink ${hitArea}`}>
             ← Èkó Season
           </Link>
-          <Link href="/tonight" className="transition hover:text-ink">
+          <Link href="/tonight" className={`relative transition hover:text-ink ${hitArea}`}>
             Tonight
           </Link>
         </nav>
 
         <header className="mt-10 border-b border-ink/10 pb-8">
-          <p className="text-xs uppercase tracking-[0.3em] text-ember">
+          <p className="text-xs uppercase tracking-[0.3em] text-gilt-500">
             Practicalities
           </p>
           <h1 className="mt-3 font-display text-4xl leading-tight sm:text-5xl">
@@ -117,8 +118,8 @@ export default function PracticalitiesPage() {
             holidays mean.
           </p>
 
-          <div className="mt-6 rounded-2xl border border-ink/15 bg-white/60 p-4">
-            <p className="text-[11px] uppercase tracking-[0.18em] text-ember">
+          <div className="mt-6 rounded-2xl border border-gilt-50 border-l-2 border-l-gilt-400 bg-white/60 p-4">
+            <p className="text-[11px] uppercase tracking-[0.18em] text-gilt-500">
               General guidance, not a verified directory
             </p>
             <p className="mt-2 text-xs leading-relaxed text-ink/75">
@@ -130,6 +131,44 @@ export default function PracticalitiesPage() {
             </p>
           </div>
         </header>
+
+        <section className={section}>
+          <h2 className={heading}>The two ends of the trip</h2>
+          <div className="mt-4 grid gap-3 sm:grid-cols-2">
+            <Link
+              href="/airport"
+              className="flex flex-col rounded-2xl border border-ink/10 bg-white/60 p-5 transition hover:border-ink/30"
+            >
+              <p className="text-[11px] uppercase tracking-[0.18em] text-gilt-500">
+                Arriving
+              </p>
+              <p className="mt-2 font-display text-xl leading-tight">
+                Airport to the city
+              </p>
+              <p className="mt-2 text-sm leading-relaxed text-ink/75">
+                Terminals, transfer prices, and how much the hour you land
+                changes the journey.
+              </p>
+              <p className="mt-3 text-[11px] text-gilt-500">Read the guide →</p>
+            </Link>
+            <Link
+              href="/stay"
+              className="flex flex-col rounded-2xl border border-ink/10 bg-white/60 p-5 transition hover:border-ink/30"
+            >
+              <p className="text-[11px] uppercase tracking-[0.18em] text-gilt-500">
+                Where to stay
+              </p>
+              <p className="mt-2 font-display text-xl leading-tight">
+                Booking without being burned
+              </p>
+              <p className="mt-2 text-sm leading-relaxed text-ink/75">
+                Hotel, shortlet and Airbnb checks to run before you pay a
+                deposit — and in the first ten minutes in the room.
+              </p>
+              <p className="mt-3 text-[11px] text-gilt-500">Read the checklist →</p>
+            </Link>
+          </div>
+        </section>
 
         <section className={section}>
           <h2 className={heading}>Emergencies</h2>
@@ -229,6 +268,17 @@ export default function PracticalitiesPage() {
             pay cash, the trip stops being tracked — that is the point of the
             ask.
           </p>
+          <p className="mt-4 text-sm leading-relaxed text-ink/75">
+            Leaving the city rather than crossing it?{" "}
+            <Link
+              href="/parks"
+              className="underline decoration-ember underline-offset-2 hover:decoration-ink"
+            >
+              Bus parks
+            </Link>{" "}
+            covers the terminals for other states, and the road to Cotonou, Lomé
+            and Accra border by border.
+          </p>
         </section>
 
         <section className={section}>
@@ -266,7 +316,14 @@ export default function PracticalitiesPage() {
               : "No gazetted holidays in the next two years."}{" "}
             Fixed dates and Easter are calculated for any year, so this list keeps
             going past the current one; Eid dates are added when the federal
-            government announces them.
+            government announces them.{" "}
+            <Link
+              href="/when"
+              className="underline decoration-ember underline-offset-2 hover:decoration-ink"
+            >
+              Month by month, with the weather each one usually brings
+            </Link>
+            .
           </p>
           {holidayList.length > 0 && (
             <ul className="mt-5 divide-y divide-ink/10 border-y border-ink/10">
@@ -278,7 +335,7 @@ export default function PracticalitiesPage() {
                 <span className="font-display text-lg leading-tight">
                   {holiday.name}
                 </span>
-                <span className="text-[11px] uppercase tracking-[0.18em] text-ember">
+                <span className="text-[11px] uppercase tracking-[0.18em] text-gilt-500">
                   {longDate(holiday.date)}
                 </span>
               </li>
@@ -348,21 +405,34 @@ export default function PracticalitiesPage() {
             ].map(({ label, when }) => (
               <div key={label} className="flex justify-between gap-6 py-3">
                 <dt className="text-muted">{label}</dt>
-                <dd className={when.stale ? "text-ember" : ""}>
+                <dd className={when.stale ? "text-alert" : ""}>
                   {formatChecked(when.iso.slice(0, 10))} ({when.label})
                 </dd>
               </div>
             ))}
           </dl>
-          <div className="mt-4 rounded-2xl bg-ink p-4 font-mono text-[11px] leading-relaxed text-cream/80">
-            <p>npm run scrape:all &nbsp;# shows + films</p>
-            <p>npm run check:data &nbsp;# validate every data file</p>
-            <p>npm run check:parsers &nbsp;# fixture tests for the scrapers</p>
-            <p>npm run check:routes &nbsp;# smoke-test a running server</p>
-          </div>
+          <ul className="mt-4 space-y-3">
+            {[
+              "Every cycle runs the same four gates: read the sources, validate the data files, run the parser fixtures, then check that the pages still build.",
+              "A row that fails a title-and-date check is dropped rather than guessed at, and a failing run leaves the previous data in place instead of half-writing a new file.",
+              "A feed older than a week is flagged in the footer rather than quietly presented as current. Two weeks is the point where the page says so plainly.",
+            ].map((line) => (
+              <li
+                key={line}
+                className="flex gap-3 text-sm leading-relaxed text-ink/80"
+              >
+                <span
+                  aria-hidden
+                  className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-gold"
+                />
+                <span>{line}</span>
+              </li>
+            ))}
+          </ul>
           <p className="mt-3 text-[11px] leading-relaxed text-muted">
-            A listing older than a week is flagged in the footer rather than
-            quietly presented as current.
+            The refresh runs weekly, on a schedule rather than on request. If a
+            page matters to your trip, check the date it carries and confirm
+            with the venue.
           </p>
         </section>
 

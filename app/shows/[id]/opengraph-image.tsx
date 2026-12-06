@@ -1,5 +1,5 @@
 import { ImageResponse } from "next/og";
-import { dateRange, getShow } from "../../../lib/shows";
+import { dateRange, getShow, venueLabel } from "../../../lib/shows";
 import { seasonLabel } from "../../../lib/season";
 
 /**
@@ -101,7 +101,7 @@ export default async function Image({
               maxWidth: 980,
             }}
           >
-            {event ? [event.venue, event.area, event.city].filter(Boolean).join(", ") : "Lagos"}
+            {event ? [venueLabel(event), event.area, event.city].filter(Boolean).join(", ") : "Lagos"}
           </div>
         </div>
 

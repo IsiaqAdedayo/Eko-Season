@@ -1,3 +1,4 @@
+import { hitArea } from "../lib/touch-target";
 import type { Metadata } from "next";
 import Link from "next/link";
 
@@ -17,7 +18,7 @@ const LINKS = [
 export default function NotFound() {
   return (
     <main className="flex min-h-screen flex-col items-center justify-center bg-cream px-6 py-20 text-center text-ink">
-      <p className="text-xs uppercase tracking-[0.3em] text-ember">404</p>
+      <p className="text-xs uppercase tracking-[0.3em] text-gilt-500">404</p>
       <h1 className="mt-3 font-display text-4xl leading-tight sm:text-5xl">
         That page isn&rsquo;t here
       </h1>
@@ -30,7 +31,7 @@ export default function NotFound() {
           <Link
             key={href}
             href={href}
-            className="rounded-full border border-ink/15 px-4 py-2 transition hover:border-ink/40"
+            className={`relative rounded-full border border-ink/15 px-4 py-2 transition hover:border-ink/40 ${hitArea}`}
           >
             {label}
           </Link>

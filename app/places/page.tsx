@@ -1,8 +1,10 @@
+import { hitArea } from "../../lib/touch-target";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { PlacesBrowser } from "../../components/places-browser";
 import { SiteFooter } from "../../components/site-footer";
 import { AREA_OPTIONS, CATEGORY_TABS, allPlaces } from "../../lib/place";
+import { toCardPlaces } from "../../lib/place-cards";
 import { SOCIAL_IMAGE } from "../../lib/site";
 import { imageUrl } from "../../lib/media";
 
@@ -50,25 +52,25 @@ export default async function PlacesPage({ searchParams }: PageProps) {
     <main className="bg-cream text-ink">
       <div className="mx-auto max-w-7xl px-6 pt-8 sm:px-10">
         <nav className="flex items-center justify-between text-[11px] uppercase tracking-[0.2em] text-muted">
-          <Link href="/" className="transition hover:text-ink">
+          <Link href="/" className={`relative transition hover:text-ink ${hitArea}`}>
             ← Èkó Season
           </Link>
-          <Link href="/shows" className="transition hover:text-ink">
+          <Link href="/shows" className={`relative transition hover:text-ink ${hitArea}`}>
             Big shows
           </Link>
-          <Link href="/places/area/lekki" className="transition hover:text-ink">
+          <Link href="/places/area/lekki" className={`relative transition hover:text-ink ${hitArea}`}>
             Lekki
           </Link>
-          <Link href="/places/area/lagos-island" className="transition hover:text-ink">
+          <Link href="/places/area/lagos-island" className={`relative transition hover:text-ink ${hitArea}`}>
             Lagos Island
           </Link>
-          <Link href="/places/area/mainland" className="transition hover:text-ink">
+          <Link href="/places/area/mainland" className={`relative transition hover:text-ink ${hitArea}`}>
             Mainland
           </Link>
         </nav>
 
         <header className="mt-10 max-w-2xl">
-          <p className="text-xs uppercase tracking-[0.3em] text-ember">
+          <p className="text-xs uppercase tracking-[0.3em] text-gilt-500">
             Where to go
           </p>
           <h1 className="mt-3 font-display text-4xl leading-tight sm:text-5xl">
@@ -84,6 +86,7 @@ export default async function PlacesPage({ searchParams }: PageProps) {
 
       <div className="mx-auto max-w-7xl px-6 pb-20 pt-2 sm:px-10 sm:pb-28">
         <PlacesBrowser
+          places={toCardPlaces(allPlaces)}
           initialCategory={initialCategory}
           initialArea={initialArea}
           initialPage={initialPage}

@@ -1,3 +1,4 @@
+import { hitArea } from "../../lib/touch-target";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { BigShows } from "../../components/big-shows";
@@ -86,7 +87,7 @@ export default async function ShowsPage({ searchParams }: PageProps) {
       <div className="mx-auto max-w-7xl px-6 pt-10 sm:px-10">
         <Link
           href="/"
-          className="text-[11px] uppercase tracking-[0.2em] text-cream/50 transition hover:text-cream"
+          className={`relative text-[11px] uppercase tracking-[0.2em] text-cream/55 transition hover:text-cream ${hitArea}`}
         >
           ← Back to the guide
         </Link>
@@ -98,7 +99,7 @@ export default async function ShowsPage({ searchParams }: PageProps) {
         archived={upcoming.length === 0}
         pagination={
           <>
-            <p className="mt-6 text-[11px] uppercase tracking-[0.2em] text-cream/40">
+            <p className="mt-6 text-[11px] uppercase tracking-[0.2em] text-cream/55">
               Showing {start + 1}–{start + events.length} of {listed.length}
             </p>
             <Pagination
@@ -111,14 +112,14 @@ export default async function ShowsPage({ searchParams }: PageProps) {
             <div className="mt-5 flex flex-wrap items-center gap-3">
               <a
                 href={calendarHref()}
-                className="rounded-full border border-cream/25 px-4 py-2 text-xs text-cream transition hover:border-cream/60"
+                className={`relative rounded-full border border-cream/25 px-4 py-2 text-xs text-cream transition hover:border-cream/60 ${hitArea}`}
               >
                 Add all shows to your calendar (.ics)
               </a>
               <DataStamp kind="shows" tone="dark" />
             </div>
             {showSourceHealth.length > 0 && (
-              <p className="mt-2 text-[11px] text-cream/35">
+              <p className="mt-2 text-[11px] text-cream/55">
                 Sources on the last run:{" "}
                 {showSourceHealth
                   .map((source) =>

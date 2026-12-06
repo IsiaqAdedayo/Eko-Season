@@ -34,7 +34,7 @@ export function SeasonNotice({
     >
       <p
         className={`text-[11px] uppercase tracking-[0.2em] ${
-          dark ? "text-gold" : "text-ember"
+          dark ? "text-gilt-300" : "text-gilt-500"
         }`}
       >
         Nothing on the calendar yet

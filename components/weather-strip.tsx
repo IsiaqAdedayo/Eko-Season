@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { hitArea } from "../lib/touch-target";
 import {
   weatherNow,
   weatherStrip,
@@ -23,7 +24,7 @@ export async function WeatherStrip({ snapshot }: { snapshot: WeatherSnapshot }) 
   return (
     <section className="bg-cream border-t border-ink/10 py-10">
       <div className="mx-auto max-w-7xl px-6 sm:px-10">
-        <p className="text-xs uppercase tracking-[0.3em] text-ember font-medium">
+        <p className="text-xs uppercase tracking-[0.3em] text-gilt-500 font-medium">
           Weather in Lagos
         </p>
         <p className="mt-1 text-sm text-muted max-w-2xl">
@@ -40,7 +41,7 @@ export async function WeatherStrip({ snapshot }: { snapshot: WeatherSnapshot }) 
             <Link
               key="hottest"
               href="/weather"
-              className="rounded-full bg-ink px-4 py-2 text-sm font-medium text-cream transition hover:bg-ember"
+              className={`relative rounded-full bg-ink px-4 py-2 text-sm font-medium text-cream transition hover:bg-ember ${hitArea}`}
             >
               Hottest day: {strip.hottestDay} · {Math.round(strip.hottestTemp)}°C
             </Link>
@@ -49,7 +50,7 @@ export async function WeatherStrip({ snapshot }: { snapshot: WeatherSnapshot }) 
             <Link
               key="wettest"
               href="/weather"
-              className="rounded-full bg-ember/10 px-4 py-2 text-sm font-medium text-ember transition hover:bg-ember/20"
+              className={`relative rounded-full bg-ember/10 px-4 py-2 text-sm font-medium text-alert transition hover:bg-ember/20 ${hitArea}`}
             >
               Wettest day: {strip.wettestDay} · {Math.round(strip.wettestPop)}% rain
             </Link>
@@ -57,7 +58,7 @@ export async function WeatherStrip({ snapshot }: { snapshot: WeatherSnapshot }) 
           <Link
             key="forecast"
             href="/weather"
-            className="rounded-full border border-ink/20 px-4 py-2 text-sm text-ink transition hover:border-ink/40"
+            className={`relative rounded-full border border-ink/20 px-4 py-2 text-sm text-ink transition hover:border-ink/40 ${hitArea}`}
           >
             7-day forecast →
           </Link>

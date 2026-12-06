@@ -26,6 +26,35 @@ export const imageUrl = (id: string, width = 900, height?: number) =>
 export const IMAGE_WIDTHS = [480, 720, 960, 1440];
 
 /**
+ * The only thumbnail widths Wikimedia's thumb service will serve. It answers
+ * 400 for anything outside this set — it does not resample to order — so a
+ * small picture has to snap to a bucket rather than ask for what it wants.
+ */
+const COMMONS_WIDTHS = [120, 330, 500, 960, 1280, 1920];
+
+/**
+ * A small square-ish picture for places that need one: a 320px request against
+ * a Commons URL used to be ignored and the original 1920px JPEG came back for
+ * a 56px circle. Unsplash crops to order, so it gets a square of that size; a
+ * Commons thumb path has its `1920px-` segment rewritten to the smallest
+ * bucket that still covers the request (its aspect ratio is kept, and the
+ * caller crops). Anything else (a local file) is returned untouched.
+ */
+export function thumbUrl(id: string, width: number): string {
+  // Unsplash can crop to order, so ask for a square: a width-only request
+  // returns a 16:9 strip, and a circle that is 208 device px tall would be
+  // upscaled from 117.
+  if (id.startsWith("photo-")) return imageUrl(id, width, width);
+  const commons = /^(.*\/thumb\/.+\/)\d+px-(.+)$/.exec(id);
+  if (!commons) return imageUrl(id, width);
+  const [, prefix, file] = commons;
+  const bucket =
+    COMMONS_WIDTHS.find((candidate) => candidate >= width) ??
+    COMMONS_WIDTHS[COMMONS_WIDTHS.length - 1];
+  return `${prefix}${bucket}px-${file}`;
+}
+
+/**
  * A srcSet only where the URL supports arbitrary widths. A self-hosted file or
  * a fixed Commons thumbnail is returned without one, rather than asking for
  * sizes it does not have.

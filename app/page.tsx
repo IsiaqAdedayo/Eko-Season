@@ -9,6 +9,8 @@ import { BigShows } from "../components/big-shows";
 import { TransportSection } from "../components/transport-section";
 import { WeatherStrip } from "../components/weather-strip";
 import { SiteFooter } from "../components/site-footer";
+import { allPlaces } from "../lib/place";
+import { toCardPlaces } from "../lib/place-cards";
 import { plannedSeasonLabel, upcomingShows } from "../lib/season";
 import { weatherNow } from "../lib/weather";
 
@@ -36,17 +38,17 @@ export default async function Home() {
       <Hero seasonLabel={plannedSeasonLabel()} />
       <SeasonNotice className="mx-auto mt-8 max-w-7xl px-6 sm:px-10" />
       <TonightStrip />
-      <PlacesSection />
+      <PlacesSection places={toCardPlaces(allPlaces)} />
       <EatSection />
       <Dishes />
       <BigShows
         events={shows.slice(0, HOME_SHOWS)}
         pagination={
-          <p className="mt-8 text-sm text-cream/60">
+          <p className="mt-8 text-sm text-cream/70">
             {shows.length > HOME_SHOWS ? `Six of ${shows.length} shows. ` : ""}
             <Link
               href="/shows"
-              className="text-gold underline decoration-gold/40 underline-offset-4 hover:decoration-gold"
+              className="text-gilt-300 underline decoration-gold/40 underline-offset-4 hover:decoration-gold"
             >
               See the full calendar →
             </Link>

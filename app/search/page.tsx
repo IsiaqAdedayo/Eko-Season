@@ -1,3 +1,4 @@
+import { hitArea } from "../../lib/touch-target";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { SiteFooter } from "../../components/site-footer";
@@ -37,7 +38,7 @@ function ResultRow({ hit }: { hit: SearchHit }) {
       className="group flex items-baseline justify-between gap-4 border-b border-ink/10 py-3 transition hover:border-ink/30"
     >
       <span className="min-w-0">
-        <span className="block font-display text-lg leading-tight group-hover:text-ember">
+        <span className="block font-display text-lg leading-tight group-hover:text-alert">
           {hit.title}
         </span>
         <span className="mt-0.5 block text-xs text-muted">{hit.subtitle}</span>
@@ -64,16 +65,16 @@ export default async function SearchPage({ searchParams }: PageProps) {
     <main className="flex min-h-screen flex-col bg-cream text-ink">
       <div className="mx-auto max-w-3xl px-6 pt-8 sm:px-10">
         <nav className="flex items-center justify-between text-[11px] uppercase tracking-[0.2em] text-muted">
-          <Link href="/" className="transition hover:text-ink">
+          <Link href="/" className={`relative transition hover:text-ink ${hitArea}`}>
             ← Èkó Season
           </Link>
-          <Link href="/places" className="transition hover:text-ink">
+          <Link href="/places" className={`relative transition hover:text-ink ${hitArea}`}>
             All places
           </Link>
         </nav>
 
         <header className="mt-10">
-          <p className="text-xs uppercase tracking-[0.3em] text-ember">Search</p>
+          <p className="text-xs uppercase tracking-[0.3em] text-gilt-500">Search</p>
           <h1 className="mt-3 font-display text-4xl leading-tight sm:text-5xl">
             Find anything in the guide
           </h1>

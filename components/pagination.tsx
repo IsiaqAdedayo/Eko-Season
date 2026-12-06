@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import type { ReactNode } from "react";
+import { hitArea } from "../lib/touch-target";
 
 type Props = {
   page: number;
@@ -33,7 +34,7 @@ export function Pagination({
 
   const idle =
     tone === "dark"
-      ? "border-cream/20 text-cream/65 hover:border-cream/50 hover:text-cream"
+      ? "border-cream/20 text-cream/70 hover:border-cream/50 hover:text-cream"
       : "border-ink/15 text-ink/65 hover:border-ink/40 hover:text-ink";
   const active =
     tone === "dark"
@@ -41,7 +42,7 @@ export function Pagination({
       : "border-ink bg-ink text-cream";
 
   const item = (target: number, label: ReactNode, ariaLabel: string) => {
-    const className = `flex h-9 min-w-9 items-center justify-center rounded-full border px-3 text-xs transition ${
+    const className = `relative flex h-9 min-w-9 items-center justify-center rounded-full border px-3 text-xs transition ${hitArea} ${
       target === page ? active : idle
     }`;
     const current = target === page ? ("page" as const) : undefined;

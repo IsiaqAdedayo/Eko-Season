@@ -3,7 +3,7 @@ import { clubs } from "../data/clubs";
 import { schools } from "../data/schools";
 import { allDishes } from "./dishes";
 import { CATEGORY_LABELS, allPlaces } from "./place";
-import { showEvents } from "./shows";
+import { showEvents, whereLabel } from "./shows";
 import { movieEvents } from "./movies";
 
 /**
@@ -157,7 +157,7 @@ const INDEX: Entry[] = [
         id: event.id,
         href: `/shows/${event.id}`,
         title: event.title,
-        subtitle: [event.venue, event.area].filter(Boolean).join(" · "),
+        subtitle: whereLabel(event),
         meta: event.date,
       },
       event.title,
@@ -169,7 +169,8 @@ const INDEX: Entry[] = [
       {
         kind: "movie",
         id: movie.id,
-        href: "/movies",
+        // The film slate is one page; the card carries the film's own id.
+        href: `/movies#${movie.id}`,
         title: movie.title,
         subtitle: movie.cinemas[0]?.name
           ? `${movie.cinemas[0].name} · ${movie.date}`

@@ -56,7 +56,7 @@ export default function SourcesPage() {
   return (
     <main className="bg-cream text-ink">
       <div className="mx-auto max-w-3xl px-6 py-16 sm:px-10 sm:py-24">
-        <p className="text-xs uppercase tracking-[0.3em] text-ember">
+        <p className="text-xs uppercase tracking-[0.3em] text-gilt-500">
           How this guide is made
         </p>
         <h1 className="mt-4 font-display text-4xl leading-tight sm:text-6xl">
@@ -141,7 +141,7 @@ export default function SourcesPage() {
           <p className="mt-6 text-sm">
             <Link
               href="/places"
-              className="underline decoration-ink/25 underline-offset-4 hover:text-ember"
+              className="underline decoration-ink/25 underline-offset-4 hover:text-alert"
             >
               Browse the places →
             </Link>

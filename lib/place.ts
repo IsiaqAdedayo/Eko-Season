@@ -75,23 +75,17 @@ export function placeProvenance(place: Place): PlaceProvenance {
     : { date: place.listedAt ?? place.checkedAt, verified: false };
 }
 
-export const CATEGORY_LABELS: Record<string, string> = {
-  clubs: "Clubs",
-  beaches: "Beaches",
-  eats: "Eat & drink",
-  play: "Games & cinema",
-  culture: "Culture",
-  landmarks: "Landmarks",
-};
-
-/** "Anything" plus one chip per category — shared by the hero and the grid. */
-export const CATEGORY_TABS = [
-  { value: "all", label: "Anything" },
-  ...Object.entries(CATEGORY_LABELS).map(([value, label]) => ({
-    value,
-    label,
-  })),
-];
+/* The vocabulary and the area rule now live in lib/place-taxonomy.ts, which
+   holds no data: a client component that imports them from here would drag
+   all of data/places.json into the browser bundle. Re-exported so server code
+   keeps a single import. */
+export {
+  AREA_OPTIONS,
+  CATEGORY_LABELS,
+  CATEGORY_TABS,
+  filterPlaces,
+  matchesArea,
+} from "./place-taxonomy";
 
 const NIGHT_LABELS: Record<string, string> = {
   mon: "Mon",
@@ -127,59 +121,8 @@ export const nightsCheckedOn = scheduledPlaces
   .map((place) => place.nightsCheckedAt as string)
   .reduce((latest, date) => (date > latest ? date : latest), "");
 
-export const AREA_OPTIONS = [
-  "Anywhere",
-  "Victoria Island",
-  "Ikoyi",
-  "Lekki",
-  "Lagos Island",
-  "Mainland",
-  "Ilashe",
-];
-
-const MAINLAND = [
-  "Yaba",
-  "Ikeja",
-  "Maryland",
-  "Bariga",
-  "Ebute Metta",
-  "Iganmu",
-  "Surulere",
-  "Ikorodu",
-  "Apapa",
-  "Agege",
-];
-const LEKKI_CORRIDOR = ["Oniru", "Eleko", "Chevron Drive", "Sangotedo"];
-const ISLAND_WATER = ["Lagos Island", "Lagos Harbour"];
-
 export function getPlace(id: string) {
   return allPlaces.find((place) => place.id === id);
-}
-
-/**
- * "Lekki" and "Mainland" are corridors rather than single areas, so they
- * match a set of neighbourhoods instead of one exact string.
- */
-export function matchesArea(place: Place, area: string) {
-  if (area === "Anywhere") return true;
-  if (area === "Mainland") return MAINLAND.includes(place.area);
-  if (area === "Lekki")
-    return place.area.startsWith("Lekki") || LEKKI_CORRIDOR.includes(place.area);
-  if (area === "Lagos Island") return ISLAND_WATER.includes(place.area);
-  return place.area === area;
-}
-
-/** One filter rule for every list: category plus the area corridors. */
-export function filterPlaces(
-  category: string,
-  area: string,
-  places: Place[] = allPlaces,
-) {
-  return places.filter(
-    (place) =>
-      (category === "all" || place.category === category) &&
-      matchesArea(place, area),
-  );
 }
 
 /** Google Maps search link — no API key, works on mobile and desktop. */

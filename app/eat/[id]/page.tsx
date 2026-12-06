@@ -1,3 +1,4 @@
+import { hitArea } from "../../../lib/touch-target";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -61,7 +62,7 @@ function RelatedCard({ dish }: { dish: Dish }) {
         <p className="text-[10px] uppercase tracking-[0.2em] text-muted">
           {dish.kind === "snack" ? "Snack" : "Plate"}
         </p>
-        <p className="mt-1 line-clamp-1 font-display text-lg leading-tight transition group-hover:text-ember">
+        <p className="mt-1 line-clamp-1 font-display text-lg leading-tight transition group-hover:text-alert">
           {dish.name}
         </p>
       </div>
@@ -85,10 +86,10 @@ export default async function DishPage({ params }: Props) {
     <main className="bg-cream text-ink">
       <div className="mx-auto max-w-6xl px-6 pb-20 pt-8 sm:px-10">
         <nav className="flex items-center justify-between text-[11px] uppercase tracking-[0.2em] text-muted">
-          <Link href="/" className="transition hover:text-ink">
+          <Link href="/" className={`relative transition hover:text-ink ${hitArea}`}>
             ← Èkó Season
           </Link>
-          <Link href="/#eat" className="transition hover:text-ink">
+          <Link href="/#eat" className={`relative transition hover:text-ink ${hitArea}`}>
             What to eat
           </Link>
         </nav>
@@ -168,7 +169,7 @@ export default async function DishPage({ params }: Props) {
 
           <aside className="h-fit space-y-4">
             <div className="rounded-3xl bg-white/70 p-6">
-              <p className="text-[11px] uppercase tracking-[0.2em] text-ember">
+              <p className="text-[11px] uppercase tracking-[0.2em] text-gilt-500">
                 {dish.kind === "snack" ? "Where to find it" : "Where to eat it"}
               </p>
 
@@ -217,7 +218,7 @@ export default async function DishPage({ params }: Props) {
             </div>
 
             <div className="rounded-3xl border border-ink/10 p-6">
-              <p className="text-[11px] uppercase tracking-[0.2em] text-ember">
+              <p className="text-[11px] uppercase tracking-[0.2em] text-gilt-500">
                 Cook it yourself
               </p>
               <p className="mt-2 text-sm leading-relaxed text-ink/80">

@@ -1,3 +1,4 @@
+import { hitArea } from "../../../lib/touch-target";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -6,7 +7,7 @@ import { JsonLd } from "../../../components/json-ld";
 import { ShareActions } from "../../../components/share-actions";
 import { ReportLink } from "../../../components/report-link";
 import { imageUrl, photoCredit, venuePhotos, galleryAltText, showFallbackAlt } from "../../../lib/media";
-import { dateRange, showEvents } from "../../../lib/shows";
+import { dateRange, showEvents, venueLabel, venueName } from "../../../lib/shows";
 import { SITE_URL, SOCIAL_IMAGE } from "../../../lib/site";
 import { calendarHref } from "../../../lib/ics";
 
@@ -74,12 +75,16 @@ export default async function ShowPage({ params }: Props) {
           endDate,
           eventStatus: "https://schema.org/EventScheduled",
           eventAttendanceMode: "https://schema.org/OfflineEventAttendanceMode",
-          description: show.note ?? `${show.title} at ${show.venue}, Lagos.`,
+          description:
+            show.note ??
+            (venueName(show)
+              ? `${show.title} at ${venueName(show)}, Lagos.`
+              : `${show.title} in Lagos — the venue has not been announced.`),
           url: `${SITE_URL}/shows/${show.id}`,
           image: gallery.slice(0, 3),
           location: {
             "@type": "Place",
-            name: show.venue,
+            name: venueLabel(show),
             address: {
               "@type": "PostalAddress",
               addressLocality: show.area ?? show.city,
@@ -102,11 +107,11 @@ export default async function ShowPage({ params }: Props) {
       />
       <div className="mx-auto max-w-3xl px-6 pb-16 pt-8 sm:px-10">
         <nav className="flex items-center text-[11px] uppercase tracking-[0.2em] text-muted">
-          <Link href="/" className="transition hover:text-ink">
+          <Link href="/" className={`relative transition hover:text-ink ${hitArea}`}>
             Ekó Season
           </Link>
           <span className="text-ink/30">/</span>
-          <Link href="/shows" className="transition hover:text-ink">
+          <Link href="/shows" className={`relative transition hover:text-ink ${hitArea}`}>
             Shows
           </Link>
           <span className="text-ink/30">/</span>
@@ -118,8 +123,10 @@ export default async function ShowPage({ params }: Props) {
             <h1 className="font-display text-4xl text-ink sm:text-5xl">
               {show.title}
             </h1>
+            {/* Venue and area are not always published, so the line is built
+                from what exists — a missing part drops out, not its separator. */}
             <p className="mt-2 text-sm text-muted">
-              {show.date} · {show.venue} · {show.area}
+              {[show.date, venueLabel(show), show.area].filter(Boolean).join(" · ")}
             </p>
           </div>
         </div>
@@ -158,14 +165,14 @@ export default async function ShowPage({ params }: Props) {
         {showTickets.length > 0 && (
           <div className="mt-6 border-t border-ink/10 pt-6">
             <span className="text-[11px] uppercase tracking-[0.2em] text-muted">Tickets</span>
-            <ul className="mt-3 list-disc list-inside text-[14px] text-ember">
+            <ul className="mt-3 list-disc list-inside text-[14px] text-alert">
               {showTickets.map((ticket: any) => (
                 <li key={ticket.id}>
                   <a
                     href={ticket.url}
                     target="_blank"
                     rel="noreferrer"
-                    className="text-left no-underline text-ember transition hover:underline"
+                    className="text-left no-underline text-alert transition hover:underline"
                   >
                     {ticket.label}
                   </a>
@@ -180,7 +187,9 @@ export default async function ShowPage({ params }: Props) {
           <p className="mt-2 text-sm">
             <ReportLink
               page={`/shows/${show.id}`}
-              about="this show moved, has the wrong date, wrong price or a wrong night"
+              row={show.id}
+              label={show.title}
+              kind="show"
             />
           </p>
 
@@ -188,7 +197,7 @@ export default async function ShowPage({ params }: Props) {
           <div className="mt-2 flex flex-wrap items-center gap-2">
             <ShareActions
               path={`/shows/${show.id}`}
-              message={`${show.title} — ${dateRange(show)} at ${show.venue}, Lagos`}
+              message={`${show.title} — ${dateRange(show)}${venueName(show) ? ` at ${venueName(show)}` : " in Lagos"}`}
             />
             <a
               href={calendarHref([show.id])}

@@ -322,6 +322,134 @@ check("noise: potluck picnic rejected", isShowRow({ title: "December Potluck Pic
 check("noise: picnic without a party word rejected", isShowRow({ title: "Sunday Picnic & Games", kind: "party" }), false);
 check("noise: beach BBQ party kept", isShowRow({ title: "Sunday Beach BBQ Party", kind: "party" }), true);
 
+/* ------------------------------------------------------------------ merge */
+
+const feedRow = (overrides = {}) => ({
+  title: "The Kintsugi Workshop",
+  artists: [],
+  date: "2026-12-05",
+  endDate: null,
+  venue: null,
+  area: null,
+  city: "Lagos",
+  priceFrom: null,
+  currency: "NGN",
+  tiers: [],
+  ticketUrl: null,
+  source: "Fixture feed",
+  sourceUrl: "https://example.com/events",
+  note: null,
+  kind: "show",
+  ...overrides,
+});
+
+// The same title on two dates is two nights. Keying the merge on the title
+// alone folded the second one into the first and the date disappeared.
+{
+  const { events, added } = mergeEvents([], [feedRow(), feedRow({ date: "2026-12-12" })]);
+  check(
+    "merge: same title on two dates stays two rows",
+    events.map((event) => event.date),
+    ["2026-12-05", "2026-12-12"],
+  );
+  check(
+    "merge: same title on two dates gets distinct ids",
+    events.map((event) => event.id),
+    ["the-kintsugi-workshop", "the-kintsugi-workshop-2"],
+  );
+  check("merge: same title on two dates is two additions", added.length, 2);
+}
+
+// The second run sees both rows again and updates them in place.
+{
+  const existing = [
+    { ...feedRow(), id: "the-kintsugi-workshop" },
+    { ...feedRow({ date: "2026-12-12" }), id: "the-kintsugi-workshop-2" },
+  ];
+  const { events, added, updated } = mergeEvents(existing, [
+    feedRow(),
+    feedRow({ date: "2026-12-12" }),
+  ]);
+  check("merge: both nights survive the next run", events.length, 2);
+  check(
+    "merge: both nights keep their ids",
+    events.map((event) => event.id),
+    ["the-kintsugi-workshop", "the-kintsugi-workshop-2"],
+  );
+  check("merge: unchanged nights are not additions", added.length, 0);
+  check("merge: unchanged nights are not updates", updated.length, 0);
+}
+
+// A show that moves is still one show: the row it already has is updated, not
+// forked into an old and a new copy.
+{
+  const existing = [{ ...feedRow(), id: "the-kintsugi-workshop" }];
+  const { events, added } = mergeEvents(existing, [
+    feedRow({ date: "2026-12-12", venue: "Casa 45 Night Club" }),
+  ]);
+  check("merge: a moved date keeps one row", events.length, 1);
+  check("merge: a moved date keeps the id", events[0].id, "the-kintsugi-workshop");
+  check("merge: a moved date is applied", events[0].date, "2026-12-12");
+  check("merge: a moved date is an update, not an addition", added.length, 0);
+}
+
+// With two nights already listed, a third date has no single row to move, so
+// it is added beside them rather than overwriting either.
+{
+  const existing = [
+    { ...feedRow(), id: "the-kintsugi-workshop" },
+    { ...feedRow({ date: "2026-12-12" }), id: "the-kintsugi-workshop-2" },
+  ];
+  const { events, added } = mergeEvents(existing, [feedRow({ date: "2026-12-19" })]);
+  check(
+    "merge: a third date sits beside the two already listed",
+    events.map((event) => event.date),
+    ["2026-12-05", "2026-12-12", "2026-12-19"],
+  );
+  check("merge: a third date does not replace a listed night", events[0].id, "the-kintsugi-workshop");
+  check("merge: a third date is one addition", added.length, 1);
+}
+
+// A feed that lists two dates in one run announces two nights, in whatever
+// order it sends them: neither date may move the row already on the calendar.
+{
+  const existing = [{ ...feedRow(), id: "the-kintsugi-workshop" }];
+  const { events, added } = mergeEvents(existing, [
+    feedRow({ date: "2026-12-12" }),
+    feedRow(),
+  ]);
+  check(
+    "merge: two dates in one run are two nights",
+    events.map((event) => event.date),
+    ["2026-12-05", "2026-12-12"],
+  );
+  check(
+    "merge: two dates in one run add only the date not yet listed",
+    added.map((event) => event.date),
+    ["2026-12-12"],
+  );
+  check("merge: the listed night keeps its id", events[0].id, "the-kintsugi-workshop");
+}
+
+// Next year's edition is not this year's night moved: the same title a year
+// later is its own row, however few rows carry that title.
+{
+  const existing = [{ ...feedRow({ date: "2026-12-26" }), id: "the-kintsugi-workshop" }];
+  const { events, added } = mergeEvents(existing, [feedRow({ date: "2027-12-26" })]);
+  check("merge: next year's edition is a new row", events.length, 2);
+  check("merge: next year's edition leaves the old night alone", events[0].date, "2026-12-26");
+  check("merge: next year's edition is the addition", added.map((event) => event.date), ["2027-12-26"]);
+}
+
+// Two feeds listing the same night are one show, not two cards.
+{
+  const { events } = mergeEvents([], [
+    feedRow(),
+    feedRow({ source: "Second feed", sourceUrl: "https://example.org/events" }),
+  ]);
+  check("merge: the same night from two feeds is one row", events.length, 1);
+}
+
 if (failures.length > 0) {
   console.error(`\n✗ ${failures.length} failed, ${passed} passed\n`);
   for (const failure of failures) console.error(`  ✗ ${failure}\n`);

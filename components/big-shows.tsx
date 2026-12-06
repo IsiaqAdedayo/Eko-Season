@@ -1,14 +1,28 @@
 import Link from "next/link";
 import { sections } from "../data/sections";
+import { hitArea } from "../lib/touch-target";
 import { CardArtwork } from "./card-artwork";
 import { ShortlistButton } from "./shortlist";
+import {
+  Card,
+  CardAction,
+  CardCaption,
+  CardEyebrow,
+  CardGrid,
+  CardLine,
+  CardMedia,
+  CardNote,
+  CardTitle,
+} from "./card";
 import { upcomingShows } from "../lib/season";
 import {
   dateRange,
   naira,
   priceLabel,
   showEvents,
+  showsImportedAt,
   showsUpdatedAt,
+  whereLabel,
   type ShowEvent,
 } from "../lib/shows";
 
@@ -30,16 +44,13 @@ export function ShowCard({
   const nights = nightsOf(event);
 
   return (
-    <article className="group relative flex flex-col overflow-hidden rounded-2xl border border-cream/10 bg-cream/[0.04] transition hover:border-cream/25 focus-within:border-cream/40">
-      {/* Stretched link: the whole card opens the show page, the ticket
-          anchor below sits above it and stays separately clickable. */}
-      <Link
-        href={`/shows/${event.id}`}
-        aria-label={`${event.title} — full details`}
-        className="absolute inset-0 z-10 rounded-2xl"
-      />
-
-      <div className="relative aspect-[2/1]">
+    /* Same card as a place: no panel, no border, no lift. The artwork sits on
+       the section's own ink ground, the words sit under it, and the only
+       movement on hover is the artwork's slow zoom. */
+    <Card>
+      {/* No hover zoom here: this panel is drawn from type, and scaling it
+          would zoom the date rather than a photograph. */}
+      <CardMedia>
         <CardArtwork
           date={event.date}
           left={nights > 1 ? `${nights} nights` : "One night"}
@@ -51,49 +62,46 @@ export function ShowCard({
           id={event.id}
           name={event.title}
           tone="dark"
-          className="absolute right-3 top-3 z-20"
+          className="absolute right-3 top-3 z-20 ring-1 ring-cream/30"
         />
-      </div>
+      </CardMedia>
 
-      <div className="flex flex-1 flex-col p-5">
-        {/* The artwork already carries the night, so only the cases the band
-            cannot show — a run of several nights, or an archived show — get a
-            line here. */}
+      <CardCaption>
+        {/* The artwork already carries the night, so only the cases it cannot
+            show — a run of several nights, or an archived show — get a line
+            here. */}
         {nights > 1 && (
-          <p className="mb-2 text-[11px] uppercase tracking-[0.16em] text-cream/50">
-            {dateRange(event)}
-          </p>
+          <CardEyebrow tone="dark">{dateRange(event)}</CardEyebrow>
         )}
         {archived && (
-          <p className="mb-2 text-[10px] uppercase tracking-[0.2em] text-cream/40">
+          <CardEyebrow tone="dark" dim>
             Archive
-          </p>
+          </CardEyebrow>
         )}
 
-        <h3 className="line-clamp-2 font-display text-lg leading-snug transition group-hover:text-gold">
+        {/* The title's inset overlay is what makes the whole card tappable; the
+            ticket anchor below sits above it and stays separately clickable. */}
+        <CardTitle
+          tone="dark"
+          href={`/shows/${event.id}`}
+          label={`${event.title} — full details`}
+        >
           {event.title}
-        </h3>
+        </CardTitle>
 
         {artists.length > 0 && (
-          <p className="mt-1 line-clamp-1 text-xs text-gold">
+          <CardLine tone="dark" accent>
             {artists.slice(0, 3).join(" · ")}
             {artists.length > 3 ? " + more" : ""}
-          </p>
+          </CardLine>
         )}
 
-        <p className="mt-3 line-clamp-2 text-xs text-cream/55">
-          {event.venue}
-          {event.area ? `, ${event.area}` : " · Location to be confirmed"}
-        </p>
-      </div>
+        <CardNote tone="dark">{whereLabel(event)}</CardNote>
 
-      <div className="border-t border-cream/10 p-5 pt-4">
-        <p className="text-sm font-medium">
-          {priceLabel(event)}
-        </p>
+        <p className="mt-2 text-sm font-medium">{priceLabel(event)}</p>
 
         {event.tiers.length > 0 && (
-          <ul className="mt-2 space-y-1 text-[11px] text-cream/50">
+          <ul className="mt-1 space-y-1 text-[11px] text-cream/55">
             {event.tiers.slice(0, 3).map((tier) => (
               <li key={tier.name} className="flex justify-between gap-4">
                 <span className={tier.soldOut ? "line-through" : ""}>
@@ -106,27 +114,22 @@ export function ShowCard({
         )}
 
         {archived ? (
-          <p className="mt-4 text-[11px] text-cream/35">
+          <p className="mt-2 text-[11px] text-cream/55">
             This show has finished. Details are kept for reference.
           </p>
         ) : event.ticketUrl && event.ticketStatus !== "dead" ? (
-          <a
-            href={event.ticketUrl}
-            target="_blank"
-            rel="noreferrer"
-            className="relative z-20 mt-4 inline-block rounded-full bg-gold px-4 py-2 text-xs font-semibold text-ink transition hover:bg-cream"
-          >
+          <CardAction tone="dark" href={event.ticketUrl}>
             Tickets
-          </a>
+          </CardAction>
         ) : (
-          <p className="mt-4 text-[11px] text-cream/35">
+          <p className="mt-2 text-[11px] text-cream/55">
             {event.ticketStatus === "dead"
               ? "Ticket link is down — check the show page."
               : "Ticket link not announced yet."}
           </p>
         )}
-      </div>
-    </article>
+      </CardCaption>
+    </Card>
   );
 }
 
@@ -145,7 +148,7 @@ export function BigShows({
       <div className="mx-auto max-w-7xl">
         <div className="flex flex-col gap-6 sm:flex-row sm:items-end sm:justify-between">
           <div>
-            <p className="text-xs uppercase tracking-[0.3em] text-gold">
+            <p className="text-xs uppercase tracking-[0.3em] text-gilt-300">
               {sections.shows.eyebrow}
             </p>
             <h2 className="mt-3 font-display text-3xl sm:text-4xl">
@@ -160,14 +163,14 @@ export function BigShows({
             <div className="mt-3 flex flex-wrap gap-x-4 gap-y-2 text-xs">
               <Link
                 href="/tonight"
-                className="inline-flex items-center gap-2 text-gold underline-offset-4 hover:underline"
+                className={`relative inline-flex items-center gap-2 text-gilt-300 underline-offset-4 hover:underline ${hitArea}`}
               >
                 What&rsquo;s on tonight
                 <span aria-hidden>→</span>
               </Link>
               <Link
                 href="/tonight#parties"
-                className="inline-flex items-center gap-2 text-cream/70 underline-offset-4 hover:text-cream hover:underline"
+                className={`relative inline-flex items-center gap-2 text-cream/70 underline-offset-4 hover:text-cream hover:underline ${hitArea}`}
               >
                 Parties and raves
                 <span aria-hidden>→</span>
@@ -179,7 +182,7 @@ export function BigShows({
         {events.length === 0 ? (
           <div className="mt-10 rounded-2xl border border-cream/15 bg-cream/[0.04] p-6">
             <p className="font-display text-xl">No shows announced yet</p>
-            <p className="mt-2 max-w-lg text-sm leading-relaxed text-cream/60">
+            <p className="mt-2 max-w-lg text-sm leading-relaxed text-cream/70">
               The calendar fills up as venues publish their line-ups, usually a
               few months ahead. Nothing is invented between announcements — what is
               still open all year is below: where to eat, where to go and how to
@@ -187,23 +190,28 @@ export function BigShows({
             </p>
             <Link
               href="/places"
-              className="mt-4 inline-flex items-center gap-2 text-xs text-gold underline-offset-4 hover:underline"
+              className="mt-4 inline-flex items-center gap-2 text-xs text-gilt-300 underline-offset-4 hover:underline"
             >
               Places that are open now <span aria-hidden>→</span>
             </Link>
           </div>
         ) : (
-          <div className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          <CardGrid className="mt-10">
             {events.map((event) => (
               <ShowCard key={event.id} event={event} archived={archived} />
             ))}
-          </div>
+          </CardGrid>
         )}
 
-        <p className="mt-8 text-[11px] text-cream/35">
-          Data updated{" "}
-          {new Date(showsUpdatedAt).toLocaleDateString("en-GB")} ·{" "}
-          {showEvents.length} shows tracked. Confirm on the ticket page before
+        <p className="mt-8 text-[11px] text-cream/55">
+          Ticket feeds last read{" "}
+          {new Date(showsUpdatedAt).toLocaleDateString("en-GB")}
+          {showsImportedAt
+            ? ` · Detty December calendar added ${new Date(
+                showsImportedAt,
+              ).toLocaleDateString("en-GB")}`
+            : ""}{" "}
+          · {showEvents.length} shows tracked. Confirm on the ticket page before
           paying.
         </p>
 

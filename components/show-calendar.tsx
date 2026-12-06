@@ -38,7 +38,7 @@ function MonthGrid({ from, events }: { from: string; events: ShowEvent[] }) {
     <div>
       <div className="flex flex-wrap items-baseline justify-between gap-2">
         <h2 className="font-display text-2xl text-cream">{monthLabel(from)}</h2>
-        <p className="text-[11px] uppercase tracking-[0.2em] text-cream/40">
+        <p className="text-[11px] uppercase tracking-[0.2em] text-cream/55">
           {onThisMonth.length} show{onThisMonth.length === 1 ? "" : "s"}
         </p>
       </div>
@@ -47,7 +47,7 @@ function MonthGrid({ from, events }: { from: string; events: ShowEvent[] }) {
         {WEEKDAYS.map((label) => (
           <div
             key={label}
-            className="pb-1 text-center text-[10px] uppercase tracking-[0.16em] text-cream/35"
+            className="pb-1 text-center text-[10px] uppercase tracking-[0.16em] text-cream/55"
           >
             {label}
           </div>
@@ -69,7 +69,7 @@ function MonthGrid({ from, events }: { from: string; events: ShowEvent[] }) {
             <p className="text-[11px] text-cream/55">{day}</p>
             {onDay.length > 0 && (
               <>
-                <p className="mt-1 whitespace-nowrap text-[9px] font-medium text-gold sm:text-[10px]">
+                <p className="mt-1 whitespace-nowrap text-[9px] font-medium text-gilt-300 sm:text-[10px]">
                   {onDay.length} show{onDay.length === 1 ? "" : "s"}
                 </p>
                 <p className="mt-0.5 hidden text-[10px] leading-tight text-cream/55 sm:block">
@@ -111,7 +111,7 @@ export function ShowCalendar({ events }: { events: ShowEvent[] }) {
         ))}
       </div>
 
-      <p className="mt-3 text-[11px] text-cream/35">
+      <p className="mt-3 text-[11px] text-cream/55">
         Multi-night shows appear on every night they run.
       </p>
     </section>

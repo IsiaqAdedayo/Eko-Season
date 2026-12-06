@@ -44,6 +44,11 @@ async function validateShows() {
   if (!data.updatedAt || Number.isNaN(Date.parse(data.updatedAt))) {
     fail(file, null, "updatedAt is missing or not parseable");
   }
+  // Only the scraper moves updatedAt. A hand import carries its own stamp so
+  // the page cannot claim the feeds were read the day someone edited the file.
+  if (data.importedAt != null && Number.isNaN(Date.parse(data.importedAt))) {
+    fail(file, null, "importedAt is present but not parseable");
+  }
 
   const ids = new Set();
   for (const event of data.events) {
@@ -60,7 +65,12 @@ async function validateShows() {
     if (event.endDate && event.endDate < event.date) {
       fail(file, id, "endDate is before date");
     }
-    if (!event.venue) fail(file, id, "missing venue");
+    if (event.venue != null && (typeof event.venue !== "string" || !event.venue.trim())) {
+      fail(file, id, "venue is empty");
+    }
+    if (event.venue?.trim().toLowerCase() === "lagos") {
+      fail(file, id, "venue is the city, not a venue — use null");
+    }
     if (event.city !== "Lagos") fail(file, id, `unexpected city (${event.city})`);
 
     if (event.priceFrom != null) {

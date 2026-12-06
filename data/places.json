@@ -5,7 +5,7 @@
     "category": "clubs",
     "area": "Victoria Island",
     "tagline": "The bottle-service institution",
-    "note": "873 Ozumba Mbadiwe Ave. Big-room club, celebrity crowd, tables from ₦150k minimum. Goes late — 3am is early.",
+    "note": "873 Ozumba Mbadiwe Ave. Big-room club, celebrity crowd. Cover is reported at ₦8,000–50,000 depending on the night, and table minimums from around ₦180,000 for a standard VIP section, with premium tables reported above ₦1m — figures from 2025–26 club price guides and BusinessDay, not a published rate card, so confirm when you book. Goes late — 3am is early.",
     "price": "₦₦₦₦",
     "address": "873 Ozumba Mbadiwe Ave, Victoria Island, Lagos",
     "gallery": [
@@ -215,7 +215,7 @@
     "category": "beaches",
     "area": "Lekki",
     "tagline": "The loud one",
-    "note": "Gate ₦1,000–2,000. Independent lounges (Wave, 234 Loft, Skyfall) charge ₦2,000–3,000 more; cabanas up to ₦150k. Jet skis, horses, speakers.",
+    "note": "Gate ₦1,000–2,000, the range Nairametrics reported for the main entrance in May 2026, though a 2026 Maps review reports ₦2,000 at the gate and individual beach houses inside charge their own entry. Independent lounges (Wave, 234 Loft, Skyfall) charge ₦2,000–3,000 more; cabanas up to ₦150k. Jet skis, horses, speakers.",
     "price": "₦1,000–2,000",
     "address": "Lekki-Epe Expressway, Ikate, Lekki, Lagos",
     "gallery": [
@@ -235,8 +235,8 @@
     "category": "beaches",
     "area": "Lagos Harbour",
     "tagline": "A boat-only beach with calm water and city views",
-    "note": "Tarkwa Bay is a sheltered artificial beach just off the Lagos harbour — calmer water than the open Atlantic beaches, which is why people swim here and take surf lessons. It's an island, so the only way in is by boat: 15–30 minutes from the CMS, Falomo or Victoria Island jetties. Day entry is about ₦2,000, with chairs and a thatched tent from around ₦500 for the day. On the water you can swim, book surf lessons, hire a jet ski, and eat grilled fish from the shore. There's a small resident community and a jetty station. Sort your return boat before you settle in — the last boats back matter more than the first ones out. Overnight stays aren't really a thing here; this is a day-beach, not a campsite.",
-    "price": "₦2,000 + boat",
+    "note": "Tarkwa Bay is a sheltered artificial beach just off the Lagos harbour — calmer water than the open Atlantic beaches, which is why people swim here and take surf lessons. It's an island, so the only way in is by boat: 15–30 minutes from the CMS, Falomo or Victoria Island jetties. Day entry is about ₦2,000, with chairs and a thatched tent from around ₦500 for the day. Both are guide estimates, not published tariffs — no operator posts a timetable or a gate price — so confirm them at the jetty. On the water you can swim, book surf lessons, hire a jet ski, and eat grilled fish from the shore. There's a small resident community and a jetty station. Sort your return boat before you settle in — the last boats back matter more than the first ones out. Overnight stays aren't really a thing here; this is a day-beach, not a campsite.",
+    "price": "₦2,000 + boat (est.)",
     "address": "Tarkwa Bay Island, Lagos Harbour (boat from Falomo or the CMS jetty)",
     "gallery": [
       "https://upload.wikimedia.org/wikipedia/commons/e/e5/Tarkwa_Bay_Beach_Front.jpg",
@@ -275,8 +275,8 @@
     "category": "beaches",
     "area": "Eleko",
     "tagline": "The resort escape",
-    "note": "An hour-plus out on Lekki-Epe. ₦10,000 entry, thatched stays from around ₦70,000. Go for a night, not an afternoon.",
-    "price": "₦10,000",
+    "note": "An hour-plus out on Lekki-Epe, as a guide estimate rather than a published journey time. The resort's own FAQ puts adult day entry at ₦15,000, 8am–6pm, with a ₦5,000 corkage fee for food and drink you bring; thatched stays from around ₦70,000 is a guide estimate, not a published rate. Go for a night, not an afternoon.",
+    "price": "₦15,000",
     "address": "Ikegun, Ibeju-Lekki, Lagos (off the Lekki-Epe Expressway)",
     "gallery": [
       "photo-1781511832650-4001a029803a",
@@ -686,7 +686,7 @@
     "category": "culture",
     "area": "Ikeja",
     "tagline": "Fela's house, still playing",
-    "note": "Open-air hall, hot and loud, beer cheap. Femi Kuti's Sunday Jump starts around 7.30pm; Seun and Egypt 80 usually take Thursday. Most nights free; headline nights ₦2,000–5,000.",
+    "note": "Open-air hall, hot and loud, beer cheap. Femi Kuti's Sunday Jump starts around 7.30pm; Seun and Egypt 80 usually take Thursday. Most nights are free, as the Kuti family's own site says; headline nights are reported at ₦2,000–5,000, and Felabration headliners at ₦5,000–20,000 on listings, with no official price published — treat those as reported ranges and confirm at the gate.",
     "price": "₦–₦₦",
     "address": "1 NERDC Road, Agidingbi, Ikeja",
     "gallery": [
@@ -752,7 +752,7 @@
     "category": "eats",
     "area": "Yaba",
     "tagline": "Amala without the guesswork",
-    "note": "A cleaned-up buka chain: amala with ewedu and gbegiri, egusi, ofada and ram suya rice. Mains ₦4,000–6,500, breakfast from about ₦2,000. Tables turn fast.",
+    "note": "A cleaned-up buka chain: amala with ewedu and gbegiri, egusi, ofada and ram suya rice. On the chain's own online menu, mains run ₦4,000–6,500 — ram suya rice ₦4,000, efo riro ₦4,500, beef cheese shawarma ₦6,500 — with combos and small plates from about ₦1,500. Tables turn fast.",
     "price": "₦₦",
     "address": "271 Herbert Macaulay Way, Alagomeji, Yaba",
     "gallery": [
@@ -772,8 +772,8 @@
     "category": "beaches",
     "area": "Ilashe",
     "tagline": "Boat-only island beach",
-    "note": "Boat only: there is no road access, so you have to rent or book a boat — 20–40 minutes from Falomo or the Elegushi jetty. Shared boats about ₦5,000 return, speedboats from ₦50,000. No gate fee, quiet sand, grilled fish on the shore. Fix your return boat first.",
-    "price": "₦1,000 + boat",
+    "note": "Boat only: there is no road access, so you have to rent or book a boat — 20–40 minutes from Falomo or the Elegushi jetty. Shared boats about ₦5,000 return, speedboats from ₦50,000. The crossing time and the fares are guide estimates, not published tariffs — no operator posts either — so agree the price with the boatman before you board. No gate fee, quiet sand, grilled fish on the shore. Fix your return boat first.",
+    "price": "₦1,000 + boat (est.)",
     "address": "Ilashe Island (boat from Falomo or the Elegushi jetty)",
     "gallery": [
       "https://italawa.com.ng/wp-content/uploads/listing-uploads/gallery/2025/06/Ilashe-Private-Beach5-600x540-1.jpg",
@@ -2022,7 +2022,7 @@
     "category": "beaches",
     "area": "Badagry",
     "tagline": "The Badagry beach resort at Iworo",
-    "note": "Whispering Palms Resort is a beach resort at Iworo on the Badagry road, a long way out of town — it is the one that turns the trip into a day out, with beach, gardens, a pool and food, and it takes overnight guests as well as day visitors. Budget for the drive: Badagry is a couple of hours from the island on a good day. Address as printed on the bucket-list list and unverified; confirm day-pass prices and whether the resort is open to non-residents.",
+    "note": "Whispering Palms Resort is a beach resort at Iworo on the Badagry road, a long way out of town — it is the one that turns the trip into a day out, with beach, gardens, a pool and food, and it takes overnight guests as well as day visitors. Budget for the drive: Badagry is a couple of hours from the island on a good day, as a guide estimate rather than a published journey time. Address as printed on the bucket-list list and unverified; confirm day-pass prices and whether the resort is open to non-residents.",
     "price": "Paid entry",
     "address": "Iworo, Badagry, Lagos",
     "gallery": [

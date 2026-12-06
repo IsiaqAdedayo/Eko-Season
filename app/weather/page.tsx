@@ -1,3 +1,4 @@
+import { hitArea } from "../../lib/touch-target";
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
 import Link from "next/link";
@@ -59,7 +60,7 @@ function PlanRow({
     <div className="flex items-start gap-3 border-b border-ink/10 py-3 first:pt-0 last:border-0 last:pb-0">
       <span
         className={`mt-0.5 inline-flex h-6 shrink-0 items-center justify-center rounded-full px-2.5 text-[11px] font-medium leading-none ${
-          tone === "ember" ? "bg-ember/10 text-ember" : "bg-ink/10 text-ink"
+          tone === "ember" ? "bg-ember/10 text-alert" : "bg-ink/10 text-ink"
         }`}
       >
         {label}
@@ -100,7 +101,7 @@ function dayRow(day: DayWeather) {
       className="grid gap-2 rounded-2xl border border-cream/10 bg-white/60 px-5 py-4 sm:grid-cols-[auto_1fr_auto]"
     >
       <div className="flex flex-col items-start gap-1">
-        <p className="text-[11px] uppercase tracking-[0.2em] text-ember font-medium">
+        <p className="text-[11px] uppercase tracking-[0.2em] text-gilt-500 font-medium">
           {day.weekday.slice(0, 3)}
         </p>
         <p className="font-display text-xl">{day.date.slice(8)}</p>
@@ -124,7 +125,7 @@ function dayRow(day: DayWeather) {
 
       <div className="flex flex-col items-end gap-1 text-xs">
         {day.pop != null && day.pop >= 40 ? (
-          <span className="inline-flex h-7 items-center rounded-full bg-ember/10 px-3 text-ember font-medium">
+          <span className="inline-flex h-7 items-center rounded-full bg-ember/10 px-3 text-alert font-medium">
             Rain likely
           </span>
         ) : day.pop != null && day.pop >= 15 ? (
@@ -177,28 +178,38 @@ export default async function WeatherPage() {
     <main className="bg-cream text-ink">
       <div className="mx-auto max-w-3xl px-6 pt-8 sm:px-10">
         <nav className="flex items-center justify-between text-[11px] uppercase tracking-[0.2em] text-muted">
-          <Link href="/" className="transition hover:text-ink">
+          <Link href="/" className={`relative transition hover:text-ink ${hitArea}`}>
             ← Èkó Season
           </Link>
-          <Link href="/places?category=beaches" className="transition hover:text-ink">
+          <Link href="/places?category=beaches" className={`relative transition hover:text-ink ${hitArea}`}>
             Beaches
           </Link>
         </nav>
 
         <header className="mt-10">
-          <p className="text-xs uppercase tracking-[0.3em] text-ember">On the ground</p>
+          <p className="text-xs uppercase tracking-[0.3em] text-gilt-500">On the ground</p>
           <h1 className="mt-3 font-display text-4xl leading-tight sm:text-5xl">
             Weather in Lagos
           </h1>
           <p className="mt-3 max-w-xl text-sm leading-relaxed text-muted">
             Seven-day forecast to help you decide when to beach, when to duck inside, and when to leave earlier than you planned.
           </p>
+          <p className="mt-2 max-w-xl text-sm leading-relaxed text-muted">
+            Planning a whole trip rather than a day?{" "}
+            <Link
+              href="/when"
+              className="underline decoration-ember underline-offset-2 hover:decoration-ink"
+            >
+              When to come
+            </Link>{" "}
+            has the monthly norms, the holidays and the December crowd.
+          </p>
         </header>
 
         <section className="mt-10">
           <div className="flex items-baseline justify-between border-b border-ink/10 pb-3">
             <h2 className="font-display text-2xl">Today</h2>
-            <p className="text-[11px] uppercase tracking-[0.2em] text-ember">
+            <p className="text-[11px] uppercase tracking-[0.2em] text-gilt-500">
               {today.weekday}
             </p>
           </div>
@@ -206,7 +217,7 @@ export default async function WeatherPage() {
           <div className="mt-4 flex flex-col gap-4 rounded-2xl border border-cream/10 bg-white/60 p-5">
             <div className="flex items-start justify-between gap-4">
               <div className="min-w-0">
-                <p className="text-[11px] uppercase tracking-[0.2em] text-ember font-medium">Today's outlook</p>
+                <p className="text-[11px] uppercase tracking-[0.2em] text-gilt-500 font-medium">Today's outlook</p>
                 <p className="mt-1 font-display text-3xl leading-tight">
                   {today.tempMax != null ? `${Math.round(today.tempMax)}°C` : "—"}
                 </p>
@@ -257,7 +268,7 @@ export default async function WeatherPage() {
 
         {fetchError && (
           <section className="mt-8 rounded-2xl border border-ember/20 bg-ember/5 p-4">
-            <p className="text-sm text-ember">
+            <p className="text-sm text-alert">
               Couldn&rsquo;t load the live forecast ({fetchError.slice(0, 80)}). The page will refresh automatically — try again in a few minutes, or check{" "}
               <a
                 href="https://open-meteo.com/"
@@ -275,7 +286,7 @@ export default async function WeatherPage() {
         <section className="mt-12">
           <div className="flex items-baseline justify-between border-b border-ink/10 pb-3">
             <h2 className="font-display text-2xl">The next six days</h2>
-            <p className="text-[11px] uppercase tracking-[0.2em] text-ember">
+            <p className="text-[11px] uppercase tracking-[0.2em] text-gilt-500">
               {snapshot.source}
             </p>
           </div>

@@ -408,7 +408,7 @@ function eventbriteRow(row, source) {
     artists: [],
     date: isoDate(row.start_date),
     endDate: isoDate(row.end_date),
-    venue: row.primary_venue?.name ?? "Lagos",
+    venue: row.primary_venue?.name ?? null,
     // Title first: organiser addresses are often just "Lagos" while the name
     // says Oshodi or Magodo, and the area filter needs the side of town.
     area: inferArea(
@@ -667,21 +667,64 @@ async function ticketLinkStatus(url) {
 
 /* ------------------------------------------------------------------ merge */
 
+/**
+ * A show is its title *and* its start date.
+ *
+ * Keying on the title alone folded a second night — or next year's edition of a
+ * weekly — into the first row on the next refresh, deleting a date the calendar
+ * had just announced. That is why The Kintsugi Workshop's three dates once had
+ * to share one row and a note.
+ *
+ * The date alone is not enough either: an organiser who moves a show should
+ * update the row they already have rather than leave a stale copy behind. So a
+ * title that matches exactly one row is treated as that show moved — on two
+ * conditions that keep the fallback from swallowing a genuinely separate
+ * night: the feed announced the title on a single date this run, and the two
+ * dates are close enough to be the same booking.
+ */
+const mergeKey = (event) => `${titleKey(event.title)}|${event.date}`;
+
+/** A moved show slips days or weeks; a year later is next year's edition. */
+const RESCHEDULE_DAYS = 31;
+
+const withinDays = (from, to, days) =>
+  Math.abs(Date.parse(`${from}T12:00:00Z`) - Date.parse(`${to}T12:00:00Z`)) <=
+  days * 86_400_000;
+
 function mergeEvents(existing, incoming) {
-  const byTitle = new Map(existing.map((event) => [titleKey(event.title), event]));
-  const takenIds = new Set(existing.map((event) => event.id));
+  const rows = [...existing];
+  const takenIds = new Set(rows.map((event) => event.id));
   const added = [];
   const updated = [];
 
+  // A title the feed puts on several dates in one run is a run of nights, not
+  // a moved show: those rows are matched by date only.
+  const announcedDates = new Map();
+  for (const event of incoming) {
+    if (!event.date) continue;
+    const title = titleKey(event.title);
+    const dates = announcedDates.get(title) ?? new Set();
+    dates.add(event.date);
+    announcedDates.set(title, dates);
+  }
+
   for (const fresh of incoming) {
     if (!fresh.date) continue; // a show with no date cannot be listed
-    const current = byTitle.get(titleKey(fresh.title));
+    const title = titleKey(fresh.title);
+    let current = rows.find((event) => mergeKey(event) === mergeKey(fresh));
+
+    if (!current && announcedDates.get(title).size === 1) {
+      const sameTitle = rows.filter((event) => titleKey(event.title) === title);
+      if (sameTitle.length === 1 && withinDays(sameTitle[0].date, fresh.date, RESCHEDULE_DAYS)) {
+        current = sameTitle[0];
+      }
+    }
 
     if (!current) {
       const id = uniqueId(fresh.title, takenIds);
       takenIds.add(id);
       const record = { id, ...fresh };
-      byTitle.set(titleKey(fresh.title), record);
+      rows.push(record);
       added.push(record);
       continue;
     }
@@ -720,7 +763,7 @@ function mergeEvents(existing, incoming) {
     if (JSON.stringify(current) !== before) updated.push(current);
   }
 
-  return { events: [...byTitle.values()], added, updated };
+  return { events: rows, added, updated };
 }
 
 /** Refuse to write a file the site cannot render. */
@@ -835,11 +878,17 @@ async function main() {
 
   // Drop anything that has finished, and anything past the window.
   const cutoff = today();
+  // The non-event cleanup is for feed rows only: it clears what a platform
+  // miscategorised, e.g. a wedding listing. A hand-added row was chosen on
+  // purpose (a workshop, say), so it must survive the next run.
+  const scrapedSources = new Set([
+    ...feedSources.map((source) => source.name),
+    ...watchlist.map((url) => new URL(url).hostname),
+  ]);
   const kept = events
     .filter((event) => (event.endDate ?? event.date) >= cutoff)
     .filter((event) => event.date <= windowEnd)
-    // Also clears non-parties a previous run let in, e.g. a wedding listing.
-    .filter(isShowRow)
+    .filter((event) => !scrapedSources.has(event.source) || isShowRow(event))
     .sort((a, b) => a.date.localeCompare(b.date));
 
   const dropped = events.length - kept.length;

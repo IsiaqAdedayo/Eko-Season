@@ -1,3 +1,4 @@
+import { hitArea } from "../../../lib/touch-target";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -6,6 +7,7 @@ import { markets } from "../../../data/activities";
 import { getMarketDetail } from "../../../data/marketDetails";
 import { imageUrl } from "../../../lib/media";
 import { mapsSearch } from "../../../lib/place";
+import { formatChecked } from "../../../lib/site";
 
 type Props = { params: Promise<{ id: string }> };
 
@@ -45,16 +47,16 @@ export default async function MarketPage({ params }: Props) {
     <main className="min-h-screen bg-cream text-ink">
       <div className="mx-auto max-w-3xl px-6 pt-8 pb-20 sm:px-10">
         <nav className="flex items-center justify-between text-[11px] uppercase tracking-[0.2em] text-muted">
-          <Link href="/activities#markets" className="transition hover:text-ink">
+          <Link href="/activities#markets" className={`relative transition hover:text-ink ${hitArea}`}>
             ← The markets worth the trip
           </Link>
-          <Link href="/activities#markets" className="transition hover:text-ink">
+          <Link href="/activities#markets" className={`relative transition hover:text-ink ${hitArea}`}>
             All markets
           </Link>
         </nav>
 
         <header className="mt-8">
-          <p className="text-xs uppercase tracking-[0.3em] text-ember">{market.area}</p>
+          <p className="text-xs uppercase tracking-[0.3em] text-gilt-500">{market.area}</p>
           <h1 className="mt-2 font-display text-4xl leading-tight sm:text-5xl">{market.name}</h1>
           <p className="mt-2 text-sm text-ink/70">{market.knownFor}</p>
         </header>
@@ -66,7 +68,7 @@ export default async function MarketPage({ params }: Props) {
             className="aspect-[3/2] w-full rounded-3xl object-cover"
           />
           {market.imageNote ? (
-            <p className="mt-2 border-l-2 border-ember/40 pl-2 text-[10px] uppercase leading-relaxed tracking-[0.1em] text-ember/80">
+            <p className="mt-2 border-l-2 border-ember/40 pl-2 text-[10px] uppercase leading-relaxed tracking-[0.1em] text-alert">
               {market.imageNote}
             </p>
           ) : null}
@@ -88,7 +90,7 @@ export default async function MarketPage({ params }: Props) {
         <section className="mt-10">
           <div className="flex items-baseline justify-between border-b border-ink/20 pb-2">
             <h2 className="text-[11px] uppercase tracking-[0.2em] text-muted">What you can buy</h2>
-            <span className="text-[10px] uppercase tracking-[0.14em] text-ember">
+            <span className="text-[10px] uppercase tracking-[0.14em] text-gilt-500">
               {detail.sells.length} things
             </span>
           </div>
@@ -142,7 +144,7 @@ export default async function MarketPage({ params }: Props) {
                     </a>
                   </figcaption>
                   {photo.note ? (
-                    <p className="mt-1 border-l-2 border-ember/40 pl-2 text-[10px] uppercase leading-relaxed tracking-[0.1em] text-ember/80">
+                    <p className="mt-1 border-l-2 border-ember/40 pl-2 text-[10px] uppercase leading-relaxed tracking-[0.1em] text-alert">
                       {photo.note}
                     </p>
                   ) : null}
@@ -176,8 +178,8 @@ export default async function MarketPage({ params }: Props) {
         </section>
 
         <div className="mt-12 border-t border-ink/10 pt-6 text-[11px] leading-relaxed text-muted">
-          Prices are a starting point and haggling is expected. Everything here was read on 26
-          November 2026 —{" "}
+          Prices are a starting point and haggling is expected. Everything on
+          this page was read on {formatChecked(market.checkedAt)} —{" "}
           <Link
             href="/activities#markets"
             className="text-ink underline decoration-ink/25 underline-offset-4 hover:decoration-ink"
@@ -185,6 +187,25 @@ export default async function MarketPage({ params }: Props) {
             see the other markets
           </Link>
           .
+          {market.sources && market.sources.length > 0 && (
+            <p className="mt-2">
+              Sources:{" "}
+              {market.sources.map((source, index) => (
+                <span key={source.url}>
+                  {index > 0 && " · "}
+                  <a
+                    href={source.url}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="text-ink underline decoration-ink/25 underline-offset-4 hover:decoration-ink"
+                  >
+                    {source.label}
+                  </a>
+                </span>
+              ))}
+              .
+            </p>
+          )}
         </div>
       </div>
 

@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { sections } from "../data/sections";
+import { hitArea } from "../lib/touch-target";
 import {
   addDays,
   partiesBetween,
@@ -38,7 +39,7 @@ export function TonightStrip() {
           </h2>
           <Link
             href="/tonight"
-            className="text-xs text-ink/70 underline-offset-4 transition hover:text-ink hover:underline"
+            className={`relative text-xs text-ink/70 underline-offset-4 transition hover:text-ink hover:underline ${hitArea}`}
           >
             The full week in Lagos <span aria-hidden>→</span>
           </Link>
@@ -71,7 +72,7 @@ export function TonightStrip() {
                 className="rounded-2xl border border-ink/10 bg-cream/70 p-4"
               >
                 <div className="flex items-baseline justify-between gap-3">
-                  <p className="text-[11px] uppercase tracking-[0.2em] text-ember">
+                  <p className="text-[11px] uppercase tracking-[0.2em] text-gilt-500">
                     {index === 0 ? "Tonight" : weekdayLong(day.date)}
                   </p>
                   <p className="text-[11px] text-muted">{shortDay(day.date)}</p>
@@ -92,7 +93,7 @@ export function TonightStrip() {
                         <span className="min-w-0">
                           <Link
                             href={item.href}
-                            className="text-ink/85 underline-offset-4 transition hover:text-ember hover:underline"
+                            className="text-ink/85 underline-offset-4 transition hover:text-alert hover:underline"
                           >
                             {item.label}
                           </Link>
@@ -125,7 +126,7 @@ export function TonightStrip() {
           <p className="mt-4 text-xs text-ink/70">
             <Link
               href="/tonight#parties"
-              className="underline decoration-ink/25 underline-offset-4 transition hover:text-ember hover:decoration-ember"
+              className="underline decoration-ink/25 underline-offset-4 transition hover:text-alert hover:decoration-ember"
             >
               {parties.length} parties and raves in the next seven days
             </Link>

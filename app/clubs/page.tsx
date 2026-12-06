@@ -1,3 +1,4 @@
+import { hitArea } from "../../lib/touch-target";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { SiteFooter } from "../../components/site-footer";
@@ -15,16 +16,16 @@ export default function ClubsPage() {
     <main className="min-h-screen bg-cream text-ink">
       <div className="mx-auto max-w-3xl px-6 pt-8 pb-20 sm:px-10">
         <nav className="flex items-center justify-between text-[11px] uppercase tracking-[0.2em] text-muted">
-          <Link href="/activities#football" className="transition hover:text-ink">
+          <Link href="/activities#football" className={`relative transition hover:text-ink ${hitArea}`}>
             ← Football you can watch
           </Link>
-          <Link href="/activities" className="transition hover:text-ink">
+          <Link href="/activities" className={`relative transition hover:text-ink ${hitArea}`}>
             Things to do
           </Link>
         </nav>
 
         <header className="mt-10 border-b border-ink/10 pb-8">
-          <p className="text-xs uppercase tracking-[0.3em] text-ember">Matchday</p>
+          <p className="text-xs uppercase tracking-[0.3em] text-gilt-500">Matchday</p>
           <h1 className="mt-3 font-display text-4xl leading-tight sm:text-5xl">
             The Lagos clubs
           </h1>
@@ -40,9 +41,13 @@ export default function ClubsPage() {
             <Link
               key={club.id}
               href={`/clubs/${club.id}`}
-              className="group flex items-center gap-4 rounded-2xl border border-ink/10 bg-white/50 p-4 transition hover:border-ink/35"
+              className="group flex items-center gap-4 border-b border-ink/10 py-3 transition last:border-b-0"
             >
-              <span className="flex h-12 w-12 shrink-0 overflow-hidden rounded-xl border border-ink/10">
+              <span
+                className={`flex h-12 w-12 shrink-0 overflow-hidden rounded-xl ${
+                  club.colours ? "" : "bg-ink/5"
+                }`}
+              >
                 {(club.colours ?? []).slice(0, 3).map((colour) => (
                   <span
                     key={colour.name}
@@ -58,7 +63,7 @@ export default function ClubsPage() {
                 ) : null}
               </span>
               <span className="min-w-0 flex-1">
-                <span className="block font-display text-lg leading-tight group-hover:text-ember">
+                <span className="block font-display text-lg leading-tight group-hover:text-alert">
                   {club.name}
                 </span>
                 <span className="mt-0.5 block text-[11px] text-muted">

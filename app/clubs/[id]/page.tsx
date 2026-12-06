@@ -1,3 +1,4 @@
+import { hitArea } from "../../../lib/touch-target";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -59,7 +60,7 @@ function FixtureRow({ fixture, aliases }: { fixture: Fixture; aliases: string[] 
         {fixtureDay(fixture.date)}
       </span>
       <span className="min-w-0 text-sm">
-        <span className="text-[10px] uppercase tracking-[0.14em] text-ember">
+        <span className="text-[10px] uppercase tracking-[0.14em] text-gilt-500">
           {home ? "Home" : "Away"}
         </span>{" "}
         <span className="font-medium">{opponent}</span>
@@ -77,7 +78,7 @@ function FixtureRow({ fixture, aliases }: { fixture: Fixture; aliases: string[] 
                   ? "bg-emerald-600/10 text-emerald-700"
                   : line.result === "D"
                     ? "bg-ink/10 text-ink/70"
-                    : "bg-ember/10 text-ember"
+                    : "bg-ember/10 text-alert"
               }`}
             >
               {line.result}
@@ -107,10 +108,10 @@ export default async function ClubPage({ params }: Props) {
     <main className="min-h-screen bg-cream text-ink">
       <div className="mx-auto max-w-3xl px-6 pt-8 pb-20 sm:px-10">
         <nav className="flex items-center justify-between text-[11px] uppercase tracking-[0.2em] text-muted">
-          <Link href="/activities#football" className="transition hover:text-ink">
+          <Link href="/activities#football" className={`relative transition hover:text-ink ${hitArea}`}>
             ← Football you can watch
           </Link>
-          <Link href="/clubs" className="transition hover:text-ink">
+          <Link href="/clubs" className={`relative transition hover:text-ink ${hitArea}`}>
             All clubs
           </Link>
         </nav>
@@ -125,7 +126,7 @@ export default async function ClubPage({ params }: Props) {
             {club.league}
           </p>
           <h1 className="mt-2 font-display text-4xl leading-tight sm:text-5xl">{club.name}</h1>
-          <p className="mt-2 text-sm text-cream/80">
+          <p className="mt-2 text-sm text-cream/90">
             {club.nickname} · founded {club.founded}
           </p>
           <p className="mt-4 max-w-xl text-sm leading-relaxed text-cream/90">{club.summary}</p>
@@ -232,7 +233,7 @@ export default async function ClubPage({ params }: Props) {
         <section className="mt-10">
           <div className="flex items-baseline justify-between border-b border-ink/20 pb-2">
             <h2 className="text-[11px] uppercase tracking-[0.2em] text-muted">Fixtures</h2>
-            <span className="text-[10px] uppercase tracking-[0.14em] text-ember">
+            <span className="text-[10px] uppercase tracking-[0.14em] text-gilt-500">
               {fixtures ? `${fixtures.form.played} played` : "unavailable"}
             </span>
           </div>
@@ -260,7 +261,7 @@ export default async function ClubPage({ params }: Props) {
 
           {fixtures && fixtures.results.length > 0 ? (
             <>
-              <p className="mt-5 text-[10px] uppercase tracking-[0.16em] text-ember">
+              <p className="mt-5 text-[10px] uppercase tracking-[0.16em] text-gilt-500">
                 Last {Math.min(5, fixtures.results.length)}
               </p>
               <ul className="mt-1">
@@ -278,7 +279,7 @@ export default async function ClubPage({ params }: Props) {
 
           {fixtures && fixtures.upcoming.length > 0 ? (
             <>
-              <p className="mt-6 text-[10px] uppercase tracking-[0.16em] text-ember">
+              <p className="mt-6 text-[10px] uppercase tracking-[0.16em] text-gilt-500">
                 Next {Math.min(5, fixtures.upcoming.length)}
               </p>
               <ul className="mt-1">

@@ -1,3 +1,4 @@
+import { hitArea } from "../../lib/touch-target";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { BudgetPlanner } from "../../components/budget-planner";
@@ -26,6 +27,7 @@ import {
   priceLabel,
   showEvents,
   type ShowEvent,
+  whereLabel,
 } from "../../lib/shows";
 import { sections } from "../../data/sections";
 import { formatChecked, SOCIAL_IMAGE } from "../../lib/site";
@@ -76,7 +78,7 @@ function ShowRow({ event }: { event: ShowEvent }) {
       className="group flex items-start justify-between gap-4 rounded-2xl bg-ink p-4 text-cream transition hover:bg-ink/90"
     >
       <div className="min-w-0">
-        <p className="text-[10px] uppercase tracking-[0.2em] text-gold">
+        <p className="text-[10px] uppercase tracking-[0.2em] text-gilt-300">
           {dateRange(event)}
           {isParty(event) && (
             <span className="ml-2 text-cream/55">· Party</span>
@@ -84,8 +86,7 @@ function ShowRow({ event }: { event: ShowEvent }) {
         </p>
         <p className="mt-1 font-display text-lg leading-tight">{event.title}</p>
         <p className="mt-1 text-xs text-cream/55">
-          {event.venue}
-          {event.area ? `, ${event.area}` : " · Location TBC"}
+          {whereLabel(event)}
         </p>
       </div>
       <p className="shrink-0 text-xs text-cream/70">{priceLabel(event)}</p>
@@ -107,21 +108,20 @@ function PartyRow({ event }: { event: ShowEvent }) {
         className="group flex items-start justify-between gap-4 rounded-2xl border border-ink/10 bg-white/60 px-4 py-3 transition hover:border-ink/30"
       >
         <div className="min-w-0">
-          <p className="text-[10px] uppercase tracking-[0.18em] text-ember">
+          <p className="text-[10px] uppercase tracking-[0.18em] text-gilt-500">
             {dateRange(event)}
           </p>
-          <p className="mt-1 truncate font-medium group-hover:text-ember">
+          <p className="mt-1 truncate font-medium group-hover:text-alert">
             {event.title}
           </p>
           <p className="mt-0.5 truncate text-xs text-muted">
-            {event.venue}
-            {event.area ? `, ${event.area}` : " · location TBC"}
+            {whereLabel(event)}
           </p>
         </div>
         <div className="shrink-0 text-right">
           <p className="text-xs">{priceLabel(event)}</p>
           {badge && (
-            <p className="mt-0.5 text-[10px] uppercase tracking-[0.12em] text-ember">
+            <p className="mt-0.5 text-[10px] uppercase tracking-[0.12em] text-gilt-500">
               {badge}
             </p>
           )}
@@ -135,7 +135,7 @@ function ClubChip({ place }: { place: Place }) {
   return (
     <Link
       href={`/places/${place.id}`}
-      className="inline-flex items-baseline gap-2 rounded-full border border-ink/15 px-4 py-2 text-sm transition hover:border-ink/40"
+      className={`relative inline-flex items-baseline gap-2 rounded-full border border-ink/15 px-4 py-2 text-sm transition hover:border-ink/40 ${hitArea}`}
     >
       {place.name}
       <span className="text-[11px] text-muted">{place.area}</span>
@@ -252,16 +252,16 @@ export default async function TonightPage({ searchParams }: PageProps) {
     <main className="bg-cream text-ink">
       <div className="mx-auto max-w-4xl px-6 pt-8 sm:px-10">
         <nav className="flex items-center justify-between text-[11px] uppercase tracking-[0.2em] text-muted">
-          <Link href="/" className="transition hover:text-ink">
+          <Link href="/" className={`relative transition hover:text-ink ${hitArea}`}>
             ← Èkó Season
           </Link>
-          <Link href="/shows" className="transition hover:text-ink">
+          <Link href="/shows" className={`relative transition hover:text-ink ${hitArea}`}>
             Full calendar
           </Link>
         </nav>
 
         <header className="mt-10">
-          <p className="text-xs uppercase tracking-[0.3em] text-ember">
+          <p className="text-xs uppercase tracking-[0.3em] text-gilt-500">
             On the ground
           </p>
           <h1 className="mt-3 font-display text-4xl leading-tight sm:text-5xl">
@@ -281,7 +281,7 @@ export default async function TonightPage({ searchParams }: PageProps) {
         >
           <Link
             href="/tonight"
-            className={`rounded-full border px-4 py-2 transition ${
+            className={`relative rounded-full border px-4 py-2 transition ${hitArea} ${
               corridor
                 ? "border-ink/15 hover:border-ink/40"
                 : "border-transparent bg-ink text-cream"
@@ -293,7 +293,7 @@ export default async function TonightPage({ searchParams }: PageProps) {
             <Link
               key={id}
               href={`/tonight?area=${id}`}
-              className={`rounded-full border px-4 py-2 transition ${
+              className={`relative rounded-full border px-4 py-2 transition ${hitArea} ${
                 corridor === id
                   ? "border-transparent bg-ink text-cream"
                   : "border-ink/15 hover:border-ink/40"
@@ -313,7 +313,7 @@ export default async function TonightPage({ searchParams }: PageProps) {
         <section className="mt-10">
           <div className="flex items-baseline justify-between border-b border-ink/10 pb-2">
             <h2 className="font-display text-2xl">Tonight</h2>
-            <p className="text-[11px] uppercase tracking-[0.2em] text-ember">
+            <p className="text-[11px] uppercase tracking-[0.2em] text-gilt-500">
               {shortDay(today)}
             </p>
           </div>
@@ -394,7 +394,7 @@ export default async function TonightPage({ searchParams }: PageProps) {
           <section id="parties" className="mt-12 scroll-mt-24">
             <div className="flex flex-col gap-2 border-b border-ink/10 pb-2 sm:flex-row sm:items-baseline sm:justify-between">
               <div>
-                <p className="text-[11px] uppercase tracking-[0.2em] text-ember">
+                <p className="text-[11px] uppercase tracking-[0.2em] text-gilt-500">
                   {sections.parties.eyebrow}
                 </p>
                 <h2 className="mt-1 font-display text-2xl">
@@ -448,7 +448,7 @@ export default async function TonightPage({ searchParams }: PageProps) {
                   className="grid gap-3 border-b border-ink/10 py-6 sm:grid-cols-[140px_1fr]"
                 >
                   <div>
-                    <p className="text-[11px] uppercase tracking-[0.2em] text-ember">
+                    <p className="text-[11px] uppercase tracking-[0.2em] text-gilt-500">
                       {weekdayLong(day.date)}
                     </p>
                     <p className="font-display text-xl leading-tight">

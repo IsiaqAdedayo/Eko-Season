@@ -6,6 +6,7 @@ import { usePathname } from "next/navigation";
 import {
   MAX_PICKS,
   SHORTLIST_EVENT,
+  SHORTLIST_FULL_EVENT,
   SHORTLIST_KEY,
   isPick,
   samePick,
@@ -13,6 +14,7 @@ import {
   type Pick,
   type PickKind,
 } from "../lib/shortlist";
+import { hitArea } from "../lib/touch-target";
 
 function read(): Pick[] {
   try {
@@ -58,14 +60,24 @@ export function useShortlist() {
   const toggle = useCallback((pick: Pick) => {
     const current = read();
     const exists = current.some((item) => samePick(item, pick));
+
+    // A full list refuses to grow instead of quietly dropping the pick, so a
+    // save can never look like it worked when it didn't. Nothing is written: a
+    // write that changes nothing would still fire a change event.
+    if (!exists && current.length >= MAX_PICKS) {
+      window.dispatchEvent(new Event(SHORTLIST_FULL_EVENT));
+      return false;
+    }
+
     write(
       exists
         ? current.filter((item) => !samePick(item, pick))
-        : [...current, pick].slice(0, MAX_PICKS),
+        : [...current, pick],
     );
+    return true;
   }, []);
 
-  return { items, ready, has, toggle };
+  return { items, ready, has, toggle, full: items.length >= MAX_PICKS };
 }
 
 function PlusIcon() {
@@ -95,6 +107,15 @@ function CheckIcon() {
   );
 }
 
+/**
+ * `icon` is the overlay control that sits on a card's photograph, and its
+ * caller positions it (`absolute right-3 top-3` on the media frame). That
+ * positioning is also what anchors the 44px target, so an icon button dropped
+ * inline would lose it.
+ *
+ * `pill` is the labelled control that sits inline among the header chips, so it
+ * positions itself.
+ */
 type ButtonProps = {
   kind: PickKind;
   id: string;
@@ -112,9 +133,19 @@ export function ShortlistButton({
   tone = "light",
   className = "",
 }: ButtonProps) {
-  const { has, toggle } = useShortlist();
+  const { has, toggle, full } = useShortlist();
   const saved = has(kind, id);
-  const label = saved ? `Remove ${name} from your list` : `Add ${name} to your list`;
+  // Only *adding* can be refused: a saved pick can always be removed.
+  const blocked = full && !saved;
+  // The label leads with "List full" because that is the pill's visible text —
+  // a name that rewrote it would break the label-in-name match. An icon button
+  // has no visible text, but says the same thing in one voice.
+  const label = blocked
+    ? `List full — remove a pick to save ${name}`
+    : saved
+      ? `Remove ${name} from your list`
+      : `Add ${name} to your list`;
+  const blockedLook = blocked ? "cursor-not-allowed opacity-60" : "";
 
   if (variant === "pill") {
     return (
@@ -122,8 +153,9 @@ export function ShortlistButton({
         type="button"
         onClick={() => toggle({ kind, id })}
         aria-pressed={saved}
+        aria-disabled={blocked || undefined}
         aria-label={label}
-        className={`inline-flex h-9 items-center gap-2 rounded-full border px-4 text-xs font-medium transition ${
+        className={`relative inline-flex h-9 items-center gap-2 rounded-full border px-4 text-xs font-medium transition ${hitArea} ${blockedLook} ${
           saved
             ? tone === "dark"
               ? "border-transparent bg-gold text-ink"
@@ -134,7 +166,7 @@ export function ShortlistButton({
         } ${className}`}
       >
         {saved ? <CheckIcon /> : <PlusIcon />}
-        {saved ? "Saved to list" : "Save to list"}
+        {blocked ? "List full" : saved ? "Saved to list" : "Save to list"}
       </button>
     );
   }
@@ -144,8 +176,9 @@ export function ShortlistButton({
       type="button"
       onClick={() => toggle({ kind, id })}
       aria-pressed={saved}
+      aria-disabled={blocked || undefined}
       aria-label={label}
-      className={`flex h-8 w-8 items-center justify-center rounded-full border shadow-sm backdrop-blur transition ${
+      className={`flex h-8 w-8 items-center justify-center rounded-full border shadow-sm backdrop-blur transition ${hitArea} ${blockedLook} ${
         saved
           ? tone === "dark"
             ? "border-transparent bg-gold text-ink"
@@ -155,6 +188,54 @@ export function ShortlistButton({
     >
       {saved ? <CheckIcon /> : <PlusIcon />}
     </button>
+  );
+}
+
+/**
+ * Why a save did nothing.
+ *
+ * A full list is a property of the share link — it carries at most
+ * `MAX_PICKS` — not a fault in the tap, and the button already looks disabled
+ * before it is pressed. This explains the refusal when one happens anyway,
+ * because a control that simply does nothing is indistinguishable from a
+ * broken one. It sits above the review bar, which owns the bottom of the
+ * screen once anything is saved.
+ */
+export function ShortlistNotice() {
+  const { items } = useShortlist();
+  const [shown, setShown] = useState(false);
+
+  useEffect(() => {
+    const show = () => setShown(true);
+    window.addEventListener(SHORTLIST_FULL_EVENT, show);
+    return () => window.removeEventListener(SHORTLIST_FULL_EVENT, show);
+  }, []);
+
+  useEffect(() => {
+    if (!shown) return;
+    const timer = window.setTimeout(() => setShown(false), 6000);
+    return () => window.clearTimeout(timer);
+  }, [shown]);
+
+  return (
+    <div
+      aria-live="polite"
+      className="pointer-events-none fixed inset-x-0 bottom-20 z-50 flex justify-center px-4"
+    >
+      {shown && (
+        <p className="pointer-events-auto max-w-sm rounded-2xl bg-ink px-4 py-3 text-center text-xs leading-relaxed text-cream shadow-[0_20px_40px_-20px_rgba(23,16,11,0.6)]">
+          Your list is full — {MAX_PICKS} is as many as a share link carries.
+          Remove one, or{" "}
+          <Link
+            href={shortlistHref(items)}
+            className="underline underline-offset-4"
+          >
+            review your list
+          </Link>
+          .
+        </p>
+      )}
+    </div>
   );
 }
 

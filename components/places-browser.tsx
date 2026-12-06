@@ -1,13 +1,13 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
+import type { CardPlace } from "../lib/place-cards";
 import {
   AREA_OPTIONS,
   CATEGORY_TABS,
-  allPlaces,
   filterPlaces,
-  type Place,
-} from "../lib/place";
+} from "../lib/place-taxonomy";
+import { CardGrid } from "./card";
 import { Pagination } from "./pagination";
 import { PlaceCard } from "./place-card";
 import { PlaceFilters } from "./place-filters";
@@ -16,7 +16,8 @@ import { PlaceFilters } from "./place-filters";
 const PAGE_SIZE = 12;
 
 type Props = {
-  places?: Place[];
+  /** The projection the cards draw — not the full records. */
+  places: CardPlace[];
   initialCategory?: string;
   initialArea?: string;
   initialPage?: number;
@@ -27,7 +28,7 @@ type Props = {
  * the query string — pushed, not replaced, so back restores a filtered view.
  */
 export function PlacesBrowser({
-  places = allPlaces,
+  places,
   initialCategory = "all",
   initialArea = "Anywhere",
   initialPage = 1,
@@ -120,11 +121,11 @@ export function PlacesBrowser({
         {pageCount > 1 ? ` · showing ${start + 1}–${start + shown.length}` : ""}
       </p>
 
-      <div className="mt-5 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+      <CardGrid columns={4} className="mt-5">
         {shown.map((place) => (
           <PlaceCard key={place.id} place={place} />
         ))}
-      </div>
+      </CardGrid>
 
       <Pagination page={current} pageCount={pageCount} onPage={goToPage} />
 

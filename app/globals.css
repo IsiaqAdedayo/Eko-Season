@@ -7,6 +7,23 @@
   --color-gold: #f2a03d;
   --color-ink: #17100b;
   --color-muted: #7a6557;
+
+  /* Gilt ramp — one job each, and nothing borrows its neighbour's.
+     The muted figures are --color-muted (#7a6557) on each tone; only
+     gilt-100 clears 4.5, so only gilt-100 may carry secondary text.
+     Ink clears 4.5 on every tone; cream fails on all five (1.44–3.44). */
+  --color-gilt-50: #e8d6b3; /* borders and hairlines — no text sits on it (muted 3.84) */
+  --color-gilt-100: #f9e7c0; /* warm panel ground — the one tone that takes muted text (4.50) */
+  --color-gilt-200: #f7ca84; /* control wash: selected/hover fills, ink text only (muted 3.59) */
+  --color-gilt-300: #eab749; /* the mark itself: selection and active accents, ink only (10.19) */
+  --color-gilt-400: #b47a21; /* the deep rule on cream: borders and large marks, not small text */
+  --color-gilt-500: #8a5514; /* small text on warm grounds: eyebrows, links, figures (cream 5.8, sand 5.1) */
+
+  /* Ember is the red accent: at #d94f24 it is 3.9 on cream, so it is a
+     decorative colour (fills, borders, focus rings, 3:1 as a UI boundary).
+     Text that must read as ember uses this, which clears AA on every warm
+     ground including an ember/10 tint. */
+  --color-alert: #a8340f; /* ember text on light grounds (cream 6.3, sand 5.4, ember-10 tint 5.7) */
 }
 
 /* `inline` matters: next/font defines --font-inter/--font-playfair on <body>,
@@ -27,7 +44,7 @@ body {
 }
 
 ::selection {
-  background: var(--color-gold);
+  background: var(--color-gilt-300);
   color: var(--color-ink);
 }
 
@@ -72,13 +89,24 @@ body {
 
 /* Keyboard focus stays visible on cream, ink and photography alike. */
 :where(a, button, input, select, [tabindex]):focus-visible {
+  /* Non-text: ember clears the 3:1 UI-boundary threshold on cream. */
   outline: 2px solid var(--color-ember);
   outline-offset: 3px;
   border-radius: 6px;
 }
 
+/* A card's title link is the card's whole target — its `after` overlay covers
+   the picture and the caption — so its ring is drawn on the card instead (see
+   `focusRing` in components/card.tsx). This lives here, not as
+   `focus-visible:outline-none` on the link, because utilities sit in
+   `@layer utilities` and lose to the unlayered rule above whatever their
+   specificity; and two rings around one target read as two targets. */
+.card-title-link:focus-visible {
+  outline: none;
+}
+
 /* The header is fixed, so an in-page anchor needs room to land below it. */
-:where(section, main, div)[id] {
+:where(section, main, div, article)[id] {
   scroll-margin-top: 96px;
 }
 
@@ -104,4 +132,372 @@ body {
     transparent 10px 22px
   );
   border-radius: 2px;
+}
+
+/* First-load curtain: the lagoon. An ink cover while the page builds — two
+   panels of dark water meeting at a lamplit seam, the wordmark and a single
+   gold hairline filling between them, and the count. When the page is ready
+   the water parts and the site opens in the gap.
+
+   Everything here is a transform or an opacity over static SVG: no canvas,
+   no filters, no images. Two composited panels, so a cheap phone pays for
+   almost nothing. */
+.loading-curtain {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  /* No paint of its own: the water is the cover. The root must stay
+     transparent, or the parting would open onto an ink plate instead of the
+     site — the gap between the two seas has to be the page. */
+  contain: paint;
+  background: transparent;
+  color: var(--color-cream);
+}
+
+/* Loads that do not get the ritual are marked before the cover is parsed:
+   deep links, reloads, and anything after the session's first hard load of
+   the home page. app/layout.tsx sets the attribute in a tiny inline script,
+   so a skipped cover never paints a single frame. */
+html[data-curtain="skip"] .loading-curtain {
+  display: none;
+}
+
+/* ── Failsafe ──────────────────────────────────────────────────────────────
+   The last line of defence: if this page is abandoned mid-load, the cover
+   hides itself with no JavaScript at all. A hydration error that takes the
+   client down before the component's timers exist, a throttled or frozen tab,
+   a load event that never arrives — none of those can leave someone staring
+   at water forever, with the guide painted but unreachable behind it.
+
+   It is deliberately a visibility keyframe and nothing else. Visibility is
+   interpolated discretely, so the cover stays fully drawn until the last
+   frame and then leaves, and — unlike opacity — the animation never competes
+   with the opening's own fade. 9s sits beyond the worst honest run (MAX_MS
+   6s, then at most HOLD + OPEN_MS + slack ≈ 7.4s), so it can only ever fire on
+   a page that is genuinely stuck. If React recovers from a hydration failure
+   by regenerating the tree, this is a fresh node and the clock restarts once —
+   still bounded, still gone. */
+@keyframes curtain-failsafe {
+  from {
+    visibility: visible;
+  }
+  to {
+    visibility: hidden;
+  }
+}
+
+.loading-curtain {
+  animation: curtain-failsafe 1ms linear 9s forwards;
+}
+
+/* ── Water ────────────────────────────────────────────────────────────── */
+
+/* The bed under the two panels, in the same water: where their crests pull
+   apart, this is what shows, so the seam reads as water rather than a gap. */
+.curtain-under {
+  position: absolute;
+  inset: 0;
+  transition: opacity 300ms ease;
+  background: linear-gradient(
+    180deg,
+    #17100b 0%,
+    #241811 34%,
+    #2b1f15 50%,
+    #241811 66%,
+    #17100b 100%
+  );
+}
+
+.curtain-sea {
+  position: absolute;
+  inset-inline: 0;
+  height: 56%;
+  will-change: transform;
+  /* The duration is set by loading-curtain.tsx (--curtain-open), which also
+     times the unmount, so the CSS and the timer read one number. 1150ms is
+     only the fallback for the server-rendered full build.
+
+     The easing is water with weight, not a pendulum: the old .76, 0, .24, 1
+     spent a third of the move under 4% of the distance, so after the count hit
+     100 the panels looked stuck for ~330ms before anything happened. This one
+     is visibly moving by 100ms, halfway at about a third of the duration, and
+     still settles long instead of stopping dead.
+
+     The duration, not this curve, is what answers the top-and-bottom split:
+     each panel now travels twice as far, and candidates with a softer start
+     clear the screen only 20-40ms later — not worth losing the movement in the
+     first frame. */
+  transition: transform var(--curtain-open, 1150ms)
+    cubic-bezier(0.35, 0.02, 0.2, 1);
+}
+
+.curtain-sea--top {
+  top: 0;
+}
+
+.curtain-sea--bottom {
+  bottom: 0;
+}
+
+.curtain-sea svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+/* The open: the near water rises, the far water falls, and the site opens
+   between them. The bed between the panels goes with them — held for even a
+   moment, it would be a third curtain behind the gap. */
+.loading-curtain[data-state="opening"] .curtain-under {
+  opacity: 0;
+}
+
+.loading-curtain[data-state="opening"] .curtain-sea--top {
+  transform: translate3d(0, -104%, 0);
+}
+
+.loading-curtain[data-state="opening"] .curtain-sea--bottom {
+  transform: translate3d(0, 104%, 0);
+}
+
+/* ── The danfo ─────────────────────────────────────────────────────────────
+   The loader itself: a minibus driving the waterline from the left kerb to
+   the right one, positioned by --pct (0 → 1), which loading-curtain.tsx sets
+   from the same number it prints. The 220ms linear transition is what turns
+   the count's 50ms ticks into a glide; the bus never teleports. */
+.curtain-bus {
+  --bus-w: clamp(72px, 19vw, 104px);
+  position: absolute;
+  top: 52%;
+  left: 0;
+  z-index: 3;
+  width: var(--bus-w);
+  /* 8px of kerb at each end: the bus starts just inside the screen and stops
+     just short of the far edge, rather than touching both. */
+  transform: translate3d(
+    calc(8px + var(--pct, 0) * (100vw - var(--bus-w) - 16px)),
+    calc(-100% - 2px),
+    0
+  );
+  transition: transform 220ms linear;
+  will-change: transform;
+}
+
+.curtain-bus svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+/* On the open the bus rides up with the near water, so it looks carried off
+   by the receding sea rather than deleted. */
+.loading-curtain[data-state="opening"] .curtain-bus {
+  transform: translate3d(
+    calc(8px + var(--pct, 1) * (100vw - var(--bus-w) - 16px)),
+    calc(-100% - 60vh),
+    0
+  );
+  transition: transform var(--curtain-open, 1150ms)
+    cubic-bezier(0.35, 0.02, 0.2, 1);
+}
+
+.curtain-swell,
+.curtain-glint,
+.curtain-crest {
+  vector-effect: non-scaling-stroke;
+}
+
+.curtain-swell {
+  fill: none;
+  stroke: var(--color-gold);
+  stroke-width: 0.5px;
+  stroke-opacity: 0.1;
+}
+
+.curtain-swell--near {
+  stroke-opacity: 0.17;
+}
+
+/* A paler line a hair beneath each swell: the light sitting on the water. */
+.curtain-glint {
+  fill: none;
+  stroke: var(--color-cream);
+  stroke-width: 0.5px;
+  stroke-opacity: 0.05;
+}
+
+.curtain-crest {
+  stroke: rgba(255, 247, 236, 0.32);
+  stroke-width: 1px;
+}
+
+/* A wide, faint copy of the crest in its place: a bloom around the waterline
+   without an SVG filter, which is the one thing a low-end GPU cannot afford
+   on a full-screen layer. */
+.curtain-bloom {
+  stroke: rgba(242, 160, 61, 0.14);
+  stroke-width: 6px;
+  vector-effect: non-scaling-stroke;
+}
+
+/* ── Light build ───────────────────────────────────────────────────────────
+   Chosen by loading-curtain.tsx on weak hardware, slow connections, or when
+   ten frames come in under 38fps. The silhouette, the waterline and the count
+   stay; the swells, their endless drift, the bloom and the radial are dropped,
+   the wash becomes a flat gradient, and the open is shorter — that duration is
+   set inline by the component, not here. Nothing here changes the full build. */
+.loading-curtain[data-tier="lite"] .curtain-swell,
+.loading-curtain[data-tier="lite"] .curtain-glint,
+.loading-curtain[data-tier="lite"] .curtain-bloom,
+.loading-curtain[data-tier="lite"] .curtain-drift {
+  display: none;
+}
+
+.loading-curtain[data-tier="lite"] .curtain-glow {
+  background: linear-gradient(
+    90deg,
+    rgba(242, 160, 61, 0) 30%,
+    rgba(242, 160, 61, 0.16) 50%,
+    rgba(242, 160, 61, 0) 70%
+  );
+  opacity: 1;
+  transition: none;
+}
+
+/* The one endless animation: long swells drifting across each panel. It
+   travels exactly one wave period (11.42 units) so the loop has no seam, and
+   it animates a transform on a single group — the compositor does the work
+   and nothing repaints per frame. */
+@keyframes curtain-drift {
+  from {
+    transform: translate3d(0, 0, 0);
+  }
+  to {
+    transform: translate3d(-34.8px, 0, 0);
+  }
+}
+
+.curtain-drift {
+  animation: curtain-drift 16s linear infinite;
+}
+
+/* ── The seam and the lamplight on it ─────────────────────────────────── */
+.curtain-glow {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  background: radial-gradient(
+    70% 30% at 50% 52%,
+    rgba(242, 160, 61, 0.2) 0%,
+    rgba(242, 160, 61, 0.06) 46%,
+    rgba(23, 16, 11, 0) 72%
+  );
+  opacity: 0.75;
+  transition: opacity 620ms ease;
+}
+
+.loading-curtain[data-state="opening"] .curtain-glow {
+  /* The lamplight leaves with the water, rather than tinting the page it just
+     uncovered. */
+  opacity: 0;
+  transition: opacity 420ms ease;
+}
+
+/* ── The wordmark over the water ──────────────────────────────────────── */
+.curtain-inner {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  padding: 0 24px;
+  /* Lifted off centre so the wordmark sits in the sky, over the waterline
+     where the danfo drives rather than on top of it. */
+  margin-bottom: 20vh;
+  animation: curtain-rise 700ms cubic-bezier(0.22, 0.61, 0.36, 1) both;
+  transition:
+    opacity 320ms ease,
+    transform 320ms ease;
+}
+
+@keyframes curtain-rise {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* The text lifts away first, so the water opens onto the hero alone. */
+.loading-curtain[data-state="opening"] .curtain-inner {
+  opacity: 0;
+  transform: translateY(-10px);
+}
+
+/* Reduced motion: no water and no parting. The cover is a plain ink plate
+   that fades once the page is ready. */
+@media (prefers-reduced-motion: reduce) {
+  .curtain-inner {
+    animation: none;
+  }
+
+  .curtain-drift {
+    animation: none;
+  }
+
+  .curtain-sea,
+  .curtain-under,
+  .curtain-glow,
+  .curtain-bus {
+    display: none;
+  }
+
+  /* With no water drawn, this plate is the whole cover. */
+  .loading-curtain {
+    background: var(--color-ink);
+    transition: opacity 200ms ease;
+  }
+
+  .loading-curtain[data-state="opening"] {
+    opacity: 0;
+  }
+}
+
+.curtain-kicker {
+  font-size: 10px;
+  letter-spacing: 0.36em;
+  text-transform: uppercase;
+  color: var(--color-gold);
+  user-select: none;
+}
+
+.curtain-mark {
+  font-family: var(--font-playfair), ui-serif, Georgia, serif;
+  font-size: clamp(1.9rem, 5vw, 3rem);
+  line-height: 1.1;
+  letter-spacing: 0.06em;
+  color: var(--color-cream);
+  user-select: none;
+}
+
+.curtain-status {
+  font-size: 10px;
+  /* Digits, so barely any tracking: spaced numerals read as a typo. */
+  letter-spacing: 0.06em;
+  font-variant-numeric: tabular-nums;
+  color: rgba(255, 247, 236, 0.6);
+  user-select: none;
+}
+
+.curtain-pct {
+  margin-left: 6px;
 }

@@ -44,7 +44,11 @@ export function CardArtwork({
 
   return (
     <div
-      className="relative h-full w-full overflow-hidden bg-ink text-cream"
+      /* A shade lifted off the ink section it usually sits on: this card has no
+         photograph, so without it the panel would have no edge at all and the
+         date would look like it were floating on the page. Not a border — a
+         different ground. */
+      className="relative h-full w-full overflow-hidden bg-[#241a12] text-cream"
       style={{ backgroundImage: ACCENTS[day % ACCENTS.length] }}
     >
       <span
@@ -57,12 +61,12 @@ export function CardArtwork({
       <div className="relative flex h-full flex-col justify-between p-4">
         <div className="flex items-baseline gap-2">
           <p className="font-display text-4xl leading-none">{day}</p>
-          <p className="text-[10px] uppercase tracking-[0.24em] text-gold">
+          <p className="text-[10px] uppercase tracking-[0.24em] text-gilt-300">
             {weekday} · {month}
           </p>
         </div>
 
-        <div className="flex items-end justify-between gap-3 text-[10px] uppercase tracking-[0.14em] text-cream/50">
+        <div className="flex items-end justify-between gap-3 text-[10px] uppercase tracking-[0.14em] text-cream/55">
           <span>{left}</span>
           {right ? (
             <span className="max-w-[55%] truncate text-right">{right}</span>

@@ -14,7 +14,7 @@ export default function ErrorPage({
 }) {
   return (
     <main className="flex min-h-screen flex-col items-center justify-center bg-cream px-6 py-20 text-center text-ink">
-      <p className="text-xs uppercase tracking-[0.3em] text-ember">
+      <p className="text-xs uppercase tracking-[0.3em] text-gilt-500">
         Something went wrong
       </p>
       <h1 className="mt-3 font-display text-4xl leading-tight sm:text-5xl">

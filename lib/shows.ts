@@ -13,7 +13,11 @@ export type ShowEvent = {
   artists?: string[];
   date: string;
   endDate: string | null;
-  venue: string;
+  /**
+   * Null when no organiser has published one. The city is not a venue, so it
+   * is never written here as a placeholder.
+   */
+  venue: string | null;
   area: string | null;
   city: string;
   priceFrom: number | null;
@@ -52,6 +56,16 @@ export type ShowTicket = {
 export const showEvents = showsData.events as ShowEvent[];
 export const showsUpdatedAt = showsData.updatedAt;
 
+/**
+ * When the Detty December calendar was imported by hand.
+ *
+ * Kept apart from `updatedAt`, which only the scraper moves. A manual import
+ * must not make the page claim the ticket feeds were read that day, and the
+ * staleness check must keep measuring the feeds rather than the import.
+ */
+export const showsImportedAt =
+  (showsData as { importedAt?: string }).importedAt ?? null;
+
 /** What the last shows scrape found, per source. Written by scripts/scrape-shows.mjs. */
 export type ShowSourceHealth = {
   name: string;
@@ -88,6 +102,46 @@ export const dateRange = (event: ShowEvent) =>
 export const isParty = (event: ShowEvent) => event.kind === "party";
 
 /**
+ * A venue only counts when the organiser named one.
+ *
+ * Older rows carried "Lagos" in the venue field for a show with no address,
+ * which read as if the show were happening at "Lagos". A null venue is the
+ * honest state; this file is the only place that turns it into words, so every
+ * card, header and calendar entry says the same thing.
+ */
+const VENUE_PLACEHOLDERS = new Set([
+  "lagos",
+  "lagos state",
+  "lagos, nigeria",
+  "tbc",
+  "tba",
+]);
+
+export const venueName = (event: Pick<ShowEvent, "venue">) => {
+  const venue = event.venue?.trim();
+  if (!venue || VENUE_PLACEHOLDERS.has(venue.toLowerCase())) return null;
+  return venue;
+};
+
+export const VENUE_TBA = "Venue to be announced";
+
+/** The venue, or the honest stand-in when no organiser has published one. */
+export const venueLabel = (event: ShowEvent) => venueName(event) ?? VENUE_TBA;
+
+/**
+ * Venue and area as one line, each part only when it is known.
+ *
+ * A known venue with no published area is not a missing location — it is a
+ * venue named and a side of town not stated, so it never reads "Location to be
+ * confirmed".
+ */
+export const whereLabel = (event: ShowEvent) => {
+  const venue = venueName(event);
+  if (!venue) return VENUE_TBA;
+  return [venue, event.area].filter(Boolean).join(", ");
+};
+
+/**
  * The budget hint, and only for a price the source actually published.
  *
  * "Low budget" is a number, not a vibe: ₦10,000 a head, which is what the cheap
@@ -103,12 +157,24 @@ export const priceBadge = (event: ShowEvent) =>
     ? `Under ${naira(LOW_BUDGET_LIMIT)}`
     : null;
 
-/** One price line for cards, so no page invents its own wording. */
+/**
+ * One price line for cards, so no page invents its own wording.
+ *
+ * "Price not published" is a claim about the organiser, and a working ticket
+ * link contradicts it: the price may sit behind a currency switch, be split
+ * into tiers, or be quoted only at checkout. Where a ticket link is live, the
+ * line points at it instead of denying it. Only a row with no price and no
+ * ticket link says the price was not published.
+ */
 export const priceLabel = (event: ShowEvent) => {
   if (event.priceFrom != null) {
     return event.priceFrom === 0
       ? "Free ticket"
       : `From ${naira(event.priceFrom)}`;
   }
-  return event.freeTicket ? "Free ticket listed" : "Price not published";
+  if (event.freeTicket) return "Free ticket listed";
+  if (event.ticketUrl && event.ticketStatus !== "dead") {
+    return "See the ticket page for price";
+  }
+  return "Price not published";
 };

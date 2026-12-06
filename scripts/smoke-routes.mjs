@@ -49,6 +49,101 @@ async function check(route, { marker, contentType, status = 200 } = {}) {
   }
 }
 
+/**
+ * Every URL the sitemap advertises has to answer. This is the check that was
+ * missing when /movies/<id> was listed without a route behind it: a sitemap
+ * that 404s is worse than a shorter sitemap.
+ */
+async function checkSitemapUrls() {
+  const xml = await fetch(`${BASE}/sitemap.xml`, { signal: timeout(30_000) })
+    .then((response) => (response.ok ? response.text() : ""))
+    .catch(() => "");
+
+  const paths = [
+    ...new Set(
+      [...xml.matchAll(/<loc>([^<]+)<\/loc>/g)]
+        .map((match) => {
+          try {
+            return new URL(match[1]).pathname;
+          } catch {
+            return null;
+          }
+        })
+        .filter(Boolean),
+    ),
+  ];
+
+  if (!paths.length) {
+    console.error("\u2717 /sitemap.xml \u2014 no <loc> entries parsed");
+    return 1;
+  }
+
+  const queue = [...paths];
+  const failures = [];
+
+  const worker = async () => {
+    while (queue.length) {
+      const route = queue.shift();
+      try {
+        const response = await fetch(`${BASE}${route}`, {
+          signal: timeout(30_000),
+          redirect: "follow",
+        });
+        if (response.status >= 400) failures.push(`${route} \u2192 ${response.status}`);
+      } catch (error) {
+        failures.push(`${route} \u2192 ${error.message}`);
+      }
+    }
+  };
+
+  await Promise.all(Array.from({ length: 8 }, worker));
+
+  if (failures.length) {
+    failures.slice(0, 10).forEach((failure) => console.error(`\u2717 sitemap: ${failure}`));
+    if (failures.length > 10) console.error(`  \u2026and ${failures.length - 10} more`);
+    return failures.length;
+  }
+
+  console.log(`\u2713 ${paths.length} sitemap URLs answered`);
+  return 0;
+}
+
+/**
+ * The Open Graph image a page advertises must be attached to a page that
+ * exists and must itself render. Checked on /movies, where the image is not a
+ * film URL: the slate is one page.
+ */
+async function checkMoviesImage() {
+  const html = await fetch(`${BASE}/movies`, { signal: timeout(20_000) })
+    .then((response) => response.text())
+    .catch(() => "");
+
+  const match = /<meta property="og:image" content="([^"]+)"/.exec(html);
+  if (!match) {
+    console.error("\u2717 /movies \u2014 no og:image tag");
+    return 1;
+  }
+
+  // Keep the path, drop the canonical origin: this checks the route on the
+  // server under test, not whatever host the metadata was built for.
+  const path = new URL(match[1], BASE);
+  const target = `${BASE}${path.pathname}${path.search}`;
+
+  try {
+    const image = await fetch(target, { signal: timeout(20_000) });
+    const type = image.headers.get("content-type") ?? "";
+    if (!image.ok || !type.startsWith("image/")) {
+      console.error(`\u2717 ${path.pathname} \u2014 status ${image.status}, content-type ${type}`);
+      return 1;
+    }
+    console.log(`\u2713 ${path.pathname} (${type})`);
+    return 0;
+  } catch (error) {
+    console.error(`\u2717 ${path.pathname} \u2014 ${error.message}`);
+    return 1;
+  }
+}
+
 async function main() {
   const [shows, movies, places] = await Promise.all([
     readJson("shows.json"),
@@ -105,10 +200,13 @@ async function main() {
     console.error(`✗ ${calendarRoute} — no VCALENDAR/VEVENT in the response`);
   }
 
+  failures += await checkSitemapUrls();
+  failures += await checkMoviesImage();
+
   console.log(
     failures === 0
-      ? `\n✓ ${routes.length + 1} routes ok against ${BASE}`
-      : `\n✗ ${failures} route(s) failed against ${BASE}`,
+      ? `\n✓ ${routes.length + 1} routes ok against ${BASE}, every sitemap URL answers`
+      : `\n✗ ${failures} check(s) failed against ${BASE}`,
   );
   if (failures > 0) process.exitCode = 1;
 }

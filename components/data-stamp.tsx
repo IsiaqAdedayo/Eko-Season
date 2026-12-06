@@ -26,7 +26,7 @@ export function DataStamp({
   const when = kind === "shows" ? showsFreshness() : moviesFreshness();
   const label = kind === "shows" ? "Show listings" : "Film release dates";
 
-  const muted = tone === "dark" ? "text-cream/50" : "text-muted";
+  const muted = tone === "dark" ? "text-cream/55" : "text-muted";
 
   return (
     <p className={`text-[11px] leading-relaxed ${muted} ${className}`}>

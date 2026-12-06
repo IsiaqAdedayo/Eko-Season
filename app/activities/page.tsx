@@ -1,3 +1,4 @@
+import { hitArea } from "../../lib/touch-target";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { SiteFooter } from "../../components/site-footer";
@@ -99,7 +100,7 @@ const body = "mt-3 text-sm leading-relaxed text-ink/80";
 /** The disclosure under an illustrative photograph. */
 function ImageNote({ note }: { note: string }) {
   return (
-    <p className="mt-2 border-l-2 border-ember/40 pl-2 text-[10px] uppercase leading-relaxed tracking-[0.1em] text-ember/80">
+    <p className="mt-2 border-l-2 border-ember/40 pl-2 text-[10px] uppercase leading-relaxed tracking-[0.1em] text-alert">
       {note}
     </p>
   );
@@ -152,7 +153,7 @@ function ActivityBlock({ activity }: { activity: Activity }) {
         <p className="mt-2 max-w-xl text-sm leading-relaxed text-ink/80">
           {activity.blurb}
         </p>
-        <p className="mt-3 text-[10px] uppercase tracking-[0.16em] text-ember">
+        <p className="mt-3 text-[10px] uppercase tracking-[0.16em] text-gilt-500">
           Best for: {activity.bestFor}
         </p>
 
@@ -241,7 +242,7 @@ function MarketCard({ market }: { market: Market }) {
             {market.area}
           </p>
         </div>
-        <p className="mt-1 text-[10px] uppercase tracking-[0.14em] text-ember">
+        <p className="mt-1 text-[10px] uppercase tracking-[0.14em] text-gilt-500">
           {market.knownFor}
         </p>
         <p className="mt-2 flex-1 text-xs leading-relaxed text-muted">
@@ -291,7 +292,7 @@ function SchoolCard({ school }: { school: School }) {
             {school.founded}
           </p>
         </div>
-        <p className="mt-1 text-[10px] uppercase tracking-[0.14em] text-ember">
+        <p className="mt-1 text-[10px] uppercase tracking-[0.14em] text-gilt-500">
           {school.area}
         </p>
         <p className="mt-2 flex-1 text-xs leading-relaxed text-muted">
@@ -364,16 +365,16 @@ export default function ActivitiesPage() {
     <main className="bg-cream text-ink">
       <div className="mx-auto max-w-4xl px-6 pt-8 pb-20 sm:px-10">
         <nav className="flex items-center justify-between text-[11px] uppercase tracking-[0.2em] text-muted">
-          <Link href="/" className="transition hover:text-ink">
+          <Link href="/" className={`relative transition hover:text-ink ${hitArea}`}>
             ← Èkó Season
           </Link>
-          <Link href="/places" className="transition hover:text-ink">
+          <Link href="/places" className={`relative transition hover:text-ink ${hitArea}`}>
             All places
           </Link>
         </nav>
 
         <header className="mt-10 border-b border-ink/10 pb-8">
-          <p className="text-xs uppercase tracking-[0.3em] text-ember">
+          <p className="text-xs uppercase tracking-[0.3em] text-gilt-500">
             Things to do
           </p>
           <h1 className="mt-3 font-display text-4xl leading-tight sm:text-5xl">
@@ -409,7 +410,7 @@ export default function ActivitiesPage() {
         <section id="activities" className={section}>
           <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 border-b border-ink/10 pb-2">
             <h2 className={heading}>Pick something to do</h2>
-            <p className="whitespace-nowrap text-[10px] uppercase tracking-[0.2em] text-ember">
+            <p className="whitespace-nowrap text-[10px] uppercase tracking-[0.2em] text-gilt-500">
               {activities.length} activities
             </p>
           </div>
@@ -443,7 +444,7 @@ export default function ActivitiesPage() {
         <section id="campuses" className={section}>
           <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 border-b border-ink/10 pb-2">
             <h2 className={heading}>The campuses</h2>
-            <p className="whitespace-nowrap text-[10px] uppercase tracking-[0.2em] text-ember">
+            <p className="whitespace-nowrap text-[10px] uppercase tracking-[0.2em] text-gilt-500">
               {schools.length} schools
             </p>
           </div>
@@ -466,7 +467,7 @@ export default function ActivitiesPage() {
         <section id="football" className={section}>
           <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 border-b border-ink/10 pb-2">
             <h2 className={heading}>Football you can watch</h2>
-            <p className="text-[10px] uppercase tracking-[0.2em] text-ember">
+            <p className="text-[10px] uppercase tracking-[0.2em] text-gilt-500">
               NPFL 2026/27
             </p>
           </div>
@@ -490,7 +491,7 @@ export default function ActivitiesPage() {
                   >
                     {club.name}
                   </Link>
-                  <p className="mt-1 text-[10px] uppercase tracking-[0.16em] text-ember">
+                  <p className="mt-1 text-[10px] uppercase tracking-[0.16em] text-gilt-500">
                     {club.league} · {club.ground}
                   </p>
                   <p className="mt-2 text-sm leading-relaxed text-ink/80">
@@ -512,7 +513,7 @@ export default function ActivitiesPage() {
           </div>
 
           <div className="mt-6 rounded-2xl border border-ink/15 bg-white/60 p-4">
-            <p className="text-[10px] uppercase tracking-[0.18em] text-ember">
+            <p className="text-[10px] uppercase tracking-[0.18em] text-gilt-500">
               Watching in comfort
             </p>
             <p className="mt-2 text-xs leading-relaxed text-ink/75">
@@ -528,14 +529,21 @@ export default function ActivitiesPage() {
         <section id="markets" className={section}>
           <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 border-b border-ink/10 pb-2">
             <h2 className={heading}>The markets worth the trip</h2>
-            <p className="whitespace-nowrap text-[10px] uppercase tracking-[0.2em] text-ember">
+            <p className="whitespace-nowrap text-[10px] uppercase tracking-[0.2em] text-gilt-500">
               {markets.length} markets
             </p>
           </div>
           <p className={body}>
             Lagos shopping is not a browse. Know what each market is for, go at
             the right hour, and take cash in small notes. Prices are a starting
-            point — haggling is expected, and walking away is part of it.
+            point — haggling is expected, and walking away is part of it.{" "}
+            <Link
+              href="/markets"
+              className="underline decoration-ember underline-offset-2 hover:decoration-ink"
+            >
+              Shop by what you need
+            </Link>{" "}
+            if you are buying rather than wandering.
           </p>
 
           <div className="mt-6 grid gap-5 sm:grid-cols-2">
@@ -548,7 +556,7 @@ export default function ActivitiesPage() {
         <section id="first-week" className={section}>
           <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 border-b border-ink/10 pb-2">
             <h2 className={heading}>Your first week in town</h2>
-            <p className="text-[10px] uppercase tracking-[0.2em] text-ember">
+            <p className="text-[10px] uppercase tracking-[0.2em] text-gilt-500">
               In this order
             </p>
           </div>
@@ -572,7 +580,7 @@ export default function ActivitiesPage() {
                   {step.href ? (
                     <Link
                       href={step.href}
-                      className="mt-1 inline-block text-[11px] text-ember underline decoration-ember/30 underline-offset-4 hover:decoration-ember"
+                      className="mt-1 inline-block text-[11px] text-alert underline decoration-ember/30 underline-offset-4 hover:decoration-ember"
                     >
                       {step.hrefLabel ?? "More"} →
                     </Link>
@@ -587,7 +595,7 @@ export default function ActivitiesPage() {
           <section className="mt-16">
             <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 border-b border-ink/10 pb-2">
               <h2 className={heading}>The clips you have already seen</h2>
-              <p className="text-[10px] uppercase tracking-[0.2em] text-ember">
+              <p className="text-[10px] uppercase tracking-[0.2em] text-gilt-500">
                 Lagos, on camera
               </p>
             </div>

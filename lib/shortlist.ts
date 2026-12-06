@@ -4,6 +4,8 @@ export type Pick = { kind: PickKind; id: string };
 
 export const SHORTLIST_KEY = "ekoseason:shortlist";
 export const SHORTLIST_EVENT = "ekoseason:shortlist-change";
+/** Fired when a save is refused because the list is already at MAX_PICKS. */
+export const SHORTLIST_FULL_EVENT = "ekoseason:shortlist-full";
 
 /** Bounded so a share link can never render an absurd page. */
 export const MAX_PICKS = 30;

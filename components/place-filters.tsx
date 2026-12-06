@@ -1,6 +1,6 @@
 "use client";
 
-import { AREA_OPTIONS, CATEGORY_TABS } from "../lib/place";
+import { AREA_OPTIONS, CATEGORY_TABS } from "../lib/place-taxonomy";
 
 type Props = {
   category: string;
@@ -39,7 +39,11 @@ export function PlaceFilters({
               type="button"
               onClick={() => onCategory(item.value)}
               aria-pressed={selected}
-              className={`shrink-0 rounded-full border px-4 py-2 text-xs transition ${
+              /* Height, not a pseudo hit area: chips sit 8px apart in a
+                 scrolling row, so an invisible 44px box around a 34px chip
+                 would land partly on its neighbours — the gap has to be real
+                 space. min-h-11 is that space. */
+              className={`inline-flex min-h-11 shrink-0 items-center rounded-full border px-4 text-xs transition ${
                 selected
                   ? "border-ink bg-ink font-medium text-cream"
                   : "border-ink/15 text-ink/70 hover:border-ink/40"
@@ -60,7 +64,7 @@ export function PlaceFilters({
             type="button"
             onClick={() => onArea("Anywhere")}
             aria-label={`Remove ${area} filter`}
-            className="shrink-0 rounded-full border border-ember/40 bg-ember/10 px-4 py-2 text-xs text-ember"
+            className="inline-flex min-h-11 shrink-0 items-center rounded-full border border-ember/40 bg-ember/10 px-4 text-xs text-alert"
           >
             {area} <span aria-hidden>×</span>
           </button>
@@ -88,9 +92,9 @@ export function PlaceFilters({
                 type="button"
                 onClick={() => onArea(option)}
                 aria-pressed={selected}
-                className={`shrink-0 rounded-full px-3 py-1.5 transition ${
+                className={`inline-flex min-h-11 shrink-0 items-center rounded-full px-3 transition ${
                   selected
-                    ? "bg-sand font-medium text-ink"
+                    ? "bg-gilt-200 font-medium text-ink"
                     : "text-ink/60 hover:text-ink"
                 }`}
               >

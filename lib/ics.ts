@@ -1,4 +1,5 @@
 import type { ShowEvent } from "./shows";
+import { whereLabel } from "./shows";
 
 /**
  * A calendar feed for the shows currently listed, whatever month they fall in.
@@ -73,7 +74,7 @@ export function showsToIcs(
     const last = event.endDate ?? event.date;
     const description = [
       event.note,
-      [event.venue, event.area, event.city].filter(Boolean).join(", "),
+      [whereLabel(event), event.city].filter(Boolean).join(", "),
       event.ticketUrl ? `Tickets: ${event.ticketUrl}` : null,
       `Listed on Èkó Season: /shows/${event.id}`,
     ]
@@ -88,7 +89,7 @@ export function showsToIcs(
       `DTEND;VALUE=DATE:${compactDate(nextDay(last))}`,
       `SUMMARY:${escapeText(event.title)}`,
       `LOCATION:${escapeText(
-        [event.venue, event.area, event.city].filter(Boolean).join(", "),
+        [whereLabel(event), event.city].filter(Boolean).join(", "),
       )}`,
       `DESCRIPTION:${escapeText(description)}`,
     );

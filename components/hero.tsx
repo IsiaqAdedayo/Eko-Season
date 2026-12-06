@@ -4,8 +4,8 @@ import { useEffect, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { planBar, scenes } from "../data/hero";
 import { FILTER_EVENT } from "../lib/filters";
-import { imageSrcSet, imageUrl } from "../lib/media";
-import { AREA_OPTIONS, CATEGORY_TABS } from "../lib/place";
+import { imageSrcSet, imageUrl, thumbUrl } from "../lib/media";
+import { AREA_OPTIONS, CATEGORY_TABS } from "../lib/place-taxonomy";
 
 const EASE: [number, number, number, number] = [0.65, 0, 0.35, 1];
 
@@ -65,7 +65,10 @@ export function Hero({ seasonLabel }: { seasonLabel: string }) {
             scale: { duration: 8, ease: "linear" },
           }}
         >
+          {/* data-hero-photo is what the load curtain waits on: it marks the
+              one picture the cover is actually hiding while it counts. */}
           <img
+            data-hero-photo
             src={imageUrl(scene.photo, 2000)}
             srcSet={imageSrcSet(scene.photo, [960, 1440, 2000])}
             sizes="100vw"
@@ -198,9 +201,15 @@ export function Hero({ seasonLabel }: { seasonLabel: string }) {
                       : "h-14 w-14 ring-white/30"
                   }`}
                 >
+                  {/* A 104px circle at 2x needs about 210px, so it asks for
+                      330 — the smallest Commons bucket that covers it. The
+                      scenes after the first are only fetched when their turn
+                      comes, not with the page. */}
                   <img
-                    src={imageUrl(item.photo, 320)}
+                    src={thumbUrl(item.photo, 208)}
                     alt={item.label}
+                    loading={active ? "eager" : "lazy"}
+                    decoding="async"
                     className="h-full w-full object-cover"
                   />
                 </span>

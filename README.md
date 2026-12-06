@@ -28,9 +28,11 @@ What "exit 1" actually means depends on which of the four steps tripped:
   the freshness limit. That means no successful refresh has completed recently,
   not that the public pages are blank.
 - **Movie slate warning (`SLATE_WARN_DAYS`)** — the current film calendar runs out
-  soon, or has already run out. The scraped movies are still written if they
-  changed, but the site can only show what the source pages actually list, so a
-  stale source list means `/movies` is showing last month's release calendar.
+  soon, or has already run out. If the scraper still found upcoming films, it may
+  write a rewritten `data/movies.json` that still points at that expiring slate;
+  if it found nothing upcoming, it exits 1 without touching the file. Either way
+  the site can only show what the source pages actually list, so a stale source
+  list means `/movies` is showing last month's release calendar.
 - **Place re-check limit (`PLACES_MAX_AGE_DAYS`)** — a live venue has gone too long
   without a human confirmation date. Places have no scraper, so this is the only
   signal that one may have closed or moved; it does not change the listing on the
@@ -41,9 +43,10 @@ the shows feed. The shows data is still whatever the last successful scrape wrot
 What changes for a visitor is narrower than the exit code suggests:
 
 - `/shows` keeps its current listings until a fresh scrape succeeds.
-- `/movies` is the part that can look stale: if the November source pages are still
-  the ones in `data/movie-sources.json`, the movies page is showing the December
-  release calendar (last film 16 December 2026) as if it were still current.
+- `/movies` is the part that can look stale: the file may have been rewritten to a
+  slate that still ends on 16 December 2026, or left untouched if nothing upcoming
+  was found. In either case the page is showing the last confirmed release calendar,
+  not a current one, and the footer data stamp says when that feed was last checked.
 - The footer data stamp on each listing page still says when that feed was last
   checked; a stale movies feed is surfaced there, not hidden by a successful exit
   code.

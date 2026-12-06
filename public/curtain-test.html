@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Curtain scene test</title>
+<style>
+  html, body { margin: 0; padding: 0; height: 100%; background: #1a1512; overflow: hidden; }
+  #curtain {
+    position: fixed; inset: 0; z-index: 1;
+    background: linear-gradient(180deg,
+      rgba(23,16,11,0.62) 0%,
+      rgba(23,16,11,0.22) 45%,
+      rgba(242,160,61,0.06) 100%);
+    box-shadow: inset 0 0 140px 30px rgba(242,160,61,0.18);
+  }
+  #mark {
+    position: absolute; left: 50%; top: 50%;
+    transform: translate(-50%, -50%);
+    font-family: Georgia, 'Times New Roman', serif;
+    font-size: 2.4rem; letter-spacing: 0.04em;
+    color: rgba(255,247,236,0.5);
+    user-select: none; pointer-events: none;
+  }
+  canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+</style>
+</head>
+<body>
+  <div id="curtain">
+    <div id="mark">Èkó Season</div>
+    <canvas id="canvas"></canvas>
+  </div>
+  <script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
+  <script>
+    const PARTICLES = 240;
+    const canvas = document.getElementById('canvas');
+    const renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true, powerPreference: 'high-performance' });
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.05;
+
+    const scene = new THREE.Scene();
+    scene.background = null;
+    scene.fog = new THREE.Fog(0x241609, 14, 30);
+
+    const camera = new THREE.PerspectiveCamera(50, window.innerWidth / window.innerHeight, 0.1, 80);
+    camera.position.set(0, 1.5, 18);
+    camera.lookAt(0, 0, 0);
+
+    const palette = [
+      new THREE.Color('#f2a03d'),
+      new THREE.Color('#ffc47a'),
+      new THREE.Color('#ffe6c0'),
+    ];
+
+    const positions = new Float32Array(PARTICLES * 3);
+    const colours = new Float32Array(PARTICLES * 3);
+    const sizes = new Float32Array(PARTICLES);
+    const phases = new Float32Array(PARTICLES);
+    const speeds = new Float32Array(PARTICLES);
+    for (let i = 0; i < PARTICLES; i++) {
+      positions[i*3]     = (Math.random()-0.5) * 22;
+      positions[i*3 + 1] = (Math.random()-0.5) * 12;
+      positions[i*3 + 2] = (Math.random()-0.5) * 14 - 2;
+      const c = palette[Math.floor(Math.random()*palette.length)];
+      colours[i*3]   = c.r; colours[i*3+1] = c.g; colours[i*3+2] = c.b;
+      sizes[i]   = 1.4 + Math.random()*2.2;
+      phases[i]  = Math.random()*Math.PI*2;
+      speeds[i]  = 0.08 + Math.random()*0.18;
+    }
+
+    const geometry = new THREE.BufferGeometry();
+    geometry.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+    geometry.setAttribute('color', new THREE.BufferAttribute(colours, 3));
+    geometry.setAttribute('size', new THREE.BufferAttribute(sizes, 1));
+
+    const material = new THREE.PointsMaterial({
+      size: 0.32, vertexColors: true, transparent: true, opacity: 0.92,
+      blending: THREE.AdditiveBlending, depthWrite: false, sizeAttenuation: true,
+    });
+    const points = new THREE.Points(geometry, material);
+    scene.add(points);
+
+    const glowMat = new THREE.MeshBasicMaterial({
+      color: 0xf2a03d, transparent: true, opacity: 0.06,
+      blending: THREE.AdditiveBlending, depthWrite: false,
+    });
+    for (let i = 0; i < 2; i++) {
+      const g = new THREE.SphereGeometry(2.4 + i*1.6, 16, 16);
+      const m = new THREE.Mesh(g, glowMat);
+      m.position.set((i===0 ? -1 : 1) * 4, -1 + i*2.2, -2);
+      scene.add(m);
+    }
+
+    const clock = new THREE.Clock();
+    function animate() {
+      const dt = clock.getDelta();
+      const t = clock.elapsedTime;
+      const pos = geometry.attributes.position.array;
+      const sz  = geometry.attributes.size.array;
+      for (let i = 0; i < PARTICLES; i++) {
+        pos[i*3+1] += speeds[i] * dt * 1.6;
+        pos[i*3]   += Math.sin(t*0.5 + phases[i]) * 0.004;
+        sz[i]      = 1.4 + Math.sin(t*0.7 + phases[i]) * 0.6 + 1.2;
+      }
+      geometry.attributes.position.needsUpdate = true;
+      geometry.attributes.size.needsUpdate = true;
+      for (let i = 0; i < PARTICLES; i++) {
+        if (pos[i*3+1] > 7) {
+          pos[i*3+1] = -7;
+          pos[i*3]   = (Math.random()-0.5)*22;
+          pos[i*3+2] = (Math.random()-0.5)*14 - 2;
+        }
+      }
+      renderer.render(scene, camera);
+      requestAnimationFrame(animate);
+    }
+    requestAnimationFrame(animate);
+
+    window.addEventListener('resize', () => {
+      renderer.setSize(window.innerWidth, window.innerHeight);
+      camera.aspect = window.innerWidth / window.innerHeight;
+      camera.updateProjectionMatrix();
+    });
+  </script>
+</body>
+</html>

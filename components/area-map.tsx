@@ -83,7 +83,7 @@ export function AreaMap({ corridorId }: { corridorId: CorridorId }) {
 
   return (
     <div className="rounded-2xl border border-ink/10 bg-cream/70 p-4 sm:p-6">
-      <p className="text-[10px] uppercase tracking-[0.2em] text-ember font-medium">
+      <p className="text-[10px] uppercase tracking-[0.2em] text-gilt-500 font-medium">
         Where things sit — roughly
       </p>
       <p className="mt-1 text-xs text-muted">
@@ -127,7 +127,7 @@ export function AreaMap({ corridorId }: { corridorId: CorridorId }) {
           const y = latToY(pin.lat, bounds, height);
           return (
             <g key={pin.placeId}>
-              <circle cx={x} cy={y} r={7} fill="currentColor" className="text-ember" />
+              <circle cx={x} cy={y} r={7} fill="currentColor" className="text-alert" />
               <text x={x + 10} y={y + 4} fill="currentColor" className="text-[10px] text-ink/70" style={{ fontFamily: FONT }}>
                 {pin.label}
               </text>
@@ -151,7 +151,7 @@ export function AreaMap({ corridorId }: { corridorId: CorridorId }) {
         {clusters
           .filter((c) => c.placeIds.length > 0)
           .map((cluster) => (
-            <span key={cluster.label} className="inline-flex items-center gap-1 text-[11px] text-ember">
+            <span key={cluster.label} className="inline-flex items-center gap-1 text-[11px] text-alert">
               <span className="font-medium text-ink">{cluster.label}:</span>
               {cluster.placeIds.map((id) => {
                 const name = placeName(id);
