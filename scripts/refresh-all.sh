@@ -1,5 +1,6 @@
 #!/bin/bash
-# Refreshes both feeds, validates the result, and keeps a bounded log.
+# Refreshes both feeds, validates the result, checks the calendar table still
+# matches data/shows.json, and keeps a bounded log.
 # launchd (or cron) runs this from a minimal environment, so PATH is set here
 # rather than assumed.
 #
@@ -137,11 +138,19 @@ data=$?
 health=$?
 [ "$health" -ne 0 ] && status=$health
 
+# The Detty December calendar is a hand-kept table, not a feed, so a scrape that
+# quietly drops one of its rows (or rewrites a date or venue) would otherwise go
+# unnoticed. --check compares the table in the repo against data/shows.json and
+# exits non-zero on any drift; it writes nothing.
+"$NODE_BIN" scripts/import-detty-calendar.mjs --check
+calendar=$?
+[ "$calendar" -ne 0 ] && status=$calendar
+
 echo "after:  $(counts)" | tee -a "$LOG_FILE"
-echo "===== exit ${status} (shows ${shows}, movies ${movies}, data ${data}, health ${health}) =====" | tee -a "$LOG_FILE"
+echo "===== exit ${status} (shows ${shows}, movies ${movies}, data ${data}, health ${health}, calendar ${calendar}) =====" | tee -a "$LOG_FILE"
 
 if [ "$status" -ne 0 ]; then
-  notify "refresh exited ${status} — shows ${shows}, movies ${movies}, data ${data}, health ${health}. Log: ${LOG_FILE}"
+  notify "refresh exited ${status} — shows ${shows}, movies ${movies}, data ${data}, health ${health}, calendar ${calendar}. Log: ${LOG_FILE}"
 else
   echo "ok" >> "$LOG_FILE"
 fi

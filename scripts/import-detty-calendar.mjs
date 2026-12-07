@@ -23,6 +23,7 @@
  *   --check          report drift, write nothing
  *   --data <path>    check a copy of the file instead of data/shows.json
  */
+import { realpathSync } from "node:fs";
 import { readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -408,113 +409,131 @@ const show = (value) =>
 
 /* -------------------------------------------------------------------- run */
 
-const data = JSON.parse(await readFile(DATA_FILE, "utf8"));
-const events = data.events ?? [];
-const byId = new Map(events.map((event) => [event.id, event]));
-const tableIds = new Set(CALENDAR.map((row) => row.id));
-const aliasIds = new Set(ALIASES.map((row) => row.id));
+async function main() {
+  const data = JSON.parse(await readFile(DATA_FILE, "utf8"));
+  const events = data.events ?? [];
+  const byId = new Map(events.map((event) => [event.id, event]));
+  const tableIds = new Set(CALENDAR.map((row) => row.id));
+  const aliasIds = new Set(ALIASES.map((row) => row.id));
 
-const problems = [];
-
-for (const row of CALENDAR) {
-  const existing = byId.get(row.id);
-  if (!existing) {
-    problems.push({ row, kind: "missing", changes: [] });
-    continue;
-  }
-  if (existing.source !== SOURCE.name) {
-    problems.push({ row, kind: "conflict", changes: [] });
-    continue;
-  }
-  const changes = drift(existing, desired(row));
-  if (changes.length > 0) problems.push({ row, kind: "drift", changes });
-}
-
-for (const alias of ALIASES) {
-  if (!byId.has(alias.id)) problems.push({ row: alias, kind: "alias-missing", changes: [] });
-}
-
-const strays = events.filter(
-  (event) => event.source === SOURCE.name && !tableIds.has(event.id) && !aliasIds.has(event.id),
-);
-
-const summary = () => {
-  console.log(`Calendar: ${CALENDAR.length} rows · ${ALIASES.length} covered by existing rows`);
-  if (strays.length > 0) {
-    console.log(`\n${strays.length} row(s) in the file are not on this calendar table:`);
-    for (const event of strays) console.log(`  ? ${event.date}  ${event.title}  (${event.id})`);
-  }
-  if (problems.length === 0) {
-    console.log(`\n✓ data is in step with the calendar table`);
-    return;
-  }
-  console.log(`\n${problems.length} row(s) need attention:`);
-  for (const { row, kind, changes } of problems) {
-    const label = `${row.date ?? ""}  ${row.title ?? row.poster}`.trim();
-    if (kind === "missing") console.log(`  + ${label}  (not in the file)`);
-    else if (kind === "alias-missing") console.log(`  ? ${label}  (covers ${row.id}, which is gone)`);
-    else if (kind === "conflict")
-      console.log(`  ! ${label}  (${row.id} belongs to ${byId.get(row.id).source})`);
-    else {
-      console.log(`  ~ ${label}  (${row.id})`);
-      for (const change of changes) {
-        console.log(`      ${change.field}: ${show(change.before)} → ${show(change.after)}`);
-      }
-    }
-  }
-};
-
-if (CHECK) {
-  summary();
-  // The two poster rows that were already over when it was read: not imported,
-  // and this line is the only record of them.
-  console.log(`\nNot imported, already past: ${PASSED.join(", ")}`);
-  process.exitCode = problems.length > 0 || strays.length > 0 ? 1 : 0;
-} else {
-  let added = 0;
-  let updated = 0;
+  const problems = [];
 
   for (const row of CALENDAR) {
-    const wanted = desired(row);
     const existing = byId.get(row.id);
-
     if (!existing) {
-      const at = events.findIndex((event) => event.date > wanted.date);
-      if (at === -1) events.push(wanted);
-      else events.splice(at, 0, wanted);
-      byId.set(wanted.id, wanted);
-      added += 1;
+      problems.push({ row, kind: "missing", changes: [] });
       continue;
     }
-
     if (existing.source !== SOURCE.name) {
-      throw new Error(
-        `refusing to overwrite ${row.id}: it belongs to ${JSON.stringify(existing.source)}`,
-      );
+      problems.push({ row, kind: "conflict", changes: [] });
+      continue;
     }
-
-    if (drift(existing, wanted).length === 0) continue;
-    // Keep what the table does not own (a ticket link's checked status, photos).
-    for (const field of MANAGED) {
-      if (field === "freeTicket") continue;
-      existing[field] = wanted[field];
-    }
-    if (wanted.freeTicket) existing.freeTicket = true;
-    else delete existing.freeTicket;
-    updated += 1;
+    const changes = drift(existing, desired(row));
+    if (changes.length > 0) problems.push({ row, kind: "drift", changes });
   }
 
-  if (strays.length > 0) {
-    console.log(`${strays.length} row(s) carry this calendar's source but are not in the table:`);
-    for (const event of strays) console.log(`  ? ${event.date}  ${event.title}  (${event.id})`);
+  for (const alias of ALIASES) {
+    if (!byId.has(alias.id)) problems.push({ row: alias, kind: "alias-missing", changes: [] });
   }
 
-  if (added === 0 && updated === 0) {
-    console.log(`Nothing to change — the calendar table already matches ${path.relative(ROOT, DATA_FILE)}.`);
+  const strays = events.filter(
+    (event) => event.source === SOURCE.name && !tableIds.has(event.id) && !aliasIds.has(event.id),
+  );
+
+  const summary = () => {
+    console.log(`Calendar: ${CALENDAR.length} rows · ${ALIASES.length} covered by existing rows`);
+    if (strays.length > 0) {
+      console.log(`\n${strays.length} row(s) in the file are not on this calendar table:`);
+      for (const event of strays) console.log(`  ? ${event.date}  ${event.title}  (${event.id})`);
+    }
+    if (problems.length === 0) {
+      console.log(`\n✓ data is in step with the calendar table`);
+      return;
+    }
+    console.log(`\n${problems.length} row(s) need attention:`);
+    for (const { row, kind, changes } of problems) {
+      const label = `${row.date ?? ""}  ${row.title ?? row.poster}`.trim();
+      if (kind === "missing") console.log(`  + ${label}  (not in the file)`);
+      else if (kind === "alias-missing") console.log(`  ? ${label}  (covers ${row.id}, which is gone)`);
+      else if (kind === "conflict")
+        console.log(`  ! ${label}  (${row.id} belongs to ${byId.get(row.id).source})`);
+      else {
+        console.log(`  ~ ${label}  (${row.id})`);
+        for (const change of changes) {
+          console.log(`      ${change.field}: ${show(change.before)} → ${show(change.after)}`);
+        }
+      }
+    }
+  };
+
+  if (CHECK) {
+    summary();
+    // The two poster rows that were already over when it was read: not imported,
+    // and this line is the only record of them.
+    console.log(`\nNot imported, already past: ${PASSED.join(", ")}`);
+    process.exitCode = problems.length > 0 || strays.length > 0 ? 1 : 0;
   } else {
-    const next = { ...data, importedAt: SOURCE.readAt, events };
-    await writeFile(DATA_FILE, `${JSON.stringify(next, null, 2)}\n`, "utf8");
-    console.log(`Calendar applied: ${added} added, ${updated} updated.`);
+    let added = 0;
+    let updated = 0;
+
+    for (const row of CALENDAR) {
+      const wanted = desired(row);
+      const existing = byId.get(row.id);
+
+      if (!existing) {
+        const at = events.findIndex((event) => event.date > wanted.date);
+        if (at === -1) events.push(wanted);
+        else events.splice(at, 0, wanted);
+        byId.set(wanted.id, wanted);
+        added += 1;
+        continue;
+      }
+
+      if (existing.source !== SOURCE.name) {
+        throw new Error(
+          `refusing to overwrite ${row.id}: it belongs to ${JSON.stringify(existing.source)}`,
+        );
+      }
+
+      if (drift(existing, wanted).length === 0) continue;
+      // Keep what the table does not own (a ticket link's checked status, photos).
+      for (const field of MANAGED) {
+        if (field === "freeTicket") continue;
+        existing[field] = wanted[field];
+      }
+      if (wanted.freeTicket) existing.freeTicket = true;
+      else delete existing.freeTicket;
+      updated += 1;
+    }
+
+    if (strays.length > 0) {
+      console.log(`${strays.length} row(s) carry this calendar's source but are not in the table:`);
+      for (const event of strays) console.log(`  ? ${event.date}  ${event.title}  (${event.id})`);
+    }
+
+    if (added === 0 && updated === 0) {
+      console.log(`Nothing to change — the calendar table already matches ${path.relative(ROOT, DATA_FILE)}.`);
+    } else {
+      const next = { ...data, importedAt: SOURCE.readAt, events };
+      await writeFile(DATA_FILE, `${JSON.stringify(next, null, 2)}\n`, "utf8");
+      console.log(`Calendar applied: ${added} added, ${updated} updated.`);
+    }
+    process.exitCode = problems.some((problem) => problem.kind === "conflict") ? 1 : 0;
   }
-  process.exitCode = problems.some((problem) => problem.kind === "conflict") ? 1 : 0;
 }
+
+// Running this file applies or checks the table; importing it (the regression
+// test in scripts/test-calendar-check.mjs) only reads the data above. Compare
+// real paths: a checkout reached through a symlink is reported differently in
+// argv than in import.meta.url.
+const real = (file) => {
+  try {
+    return realpathSync(file);
+  } catch {
+    return path.resolve(file);
+  }
+};
+const entry = process.argv[1] ? real(process.argv[1]) : "";
+if (entry && entry === real(fileURLToPath(import.meta.url))) await main();
+
+export { SOURCE, CALENDAR, ALIASES, PASSED, desired, drift, main };
