@@ -1,0 +1,88 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 1200" role="img" aria-label="Illustration only — not a film’s poster">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#24170f"/>
+      <stop offset="0.55" stop-color="#3a1d12"/>
+      <stop offset="1" stop-color="#7a2e17"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="50%" cy="40%" r="56%">
+      <stop offset="0" stop-color="#ffd89a" stop-opacity="0.85"/>
+      <stop offset="0.55" stop-color="#e88d43" stop-opacity="0.28"/>
+      <stop offset="1" stop-color="#e88d43" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="screen" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#fff6e6"/>
+      <stop offset="1" stop-color="#e9c58e"/>
+    </linearGradient>
+    <linearGradient id="curtain" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#4a180f"/>
+      <stop offset="0.45" stop-color="#a33b1d"/>
+      <stop offset="0.65" stop-color="#712411"/>
+      <stop offset="1" stop-color="#3b130b"/>
+    </linearGradient>
+    <linearGradient id="seat" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#5a2617"/>
+      <stop offset="1" stop-color="#1f100a"/>
+    </linearGradient>
+  </defs>
+
+  <rect width="900" height="1200" fill="url(#bg)"/>
+  <rect width="900" height="1200" fill="url(#glow)"/>
+
+  <!-- projection beam -->
+  <path d="M450 90 L740 790 L160 790 Z" fill="#ffdca4" opacity="0.08"/>
+
+  <!-- screen frame and blank screen -->
+  <rect x="122" y="218" width="656" height="432" rx="20" fill="#170d08" opacity="0.72"/>
+  <rect x="144" y="240" width="612" height="388" rx="12" fill="url(#screen)"/>
+  <rect x="144" y="240" width="612" height="388" rx="12" fill="none" stroke="#fff8ea" stroke-opacity="0.5" stroke-width="3"/>
+  <path d="M172 288 C280 262 384 304 492 278 C596 252 690 290 780 264" fill="none" stroke="#c6763d" stroke-opacity="0.22" stroke-width="3"/>
+  <circle cx="450" cy="434" r="58" fill="none" stroke="#9b4a27" stroke-opacity="0.28" stroke-width="6"/>
+  <path d="M450 376 L450 492 M392 434 L508 434" stroke="#9b4a27" stroke-opacity="0.28" stroke-width="6" stroke-linecap="round"/>
+
+  <!-- stage floor -->
+  <path d="M70 694 H830 L880 800 H20 Z" fill="#170d08" opacity="0.55"/>
+
+  <!-- left curtain -->
+  <path d="M0 0 H196 C178 210 208 420 166 660 C144 790 170 990 130 1200 H0 Z" fill="url(#curtain)"/>
+  <path d="M42 0 C58 300 22 600 60 1200" fill="none" stroke="#2d0d08" stroke-opacity="0.45" stroke-width="14"/>
+  <path d="M100 0 C118 320 78 640 112 1200" fill="none" stroke="#2d0d08" stroke-opacity="0.35" stroke-width="10"/>
+  <path d="M158 0 C170 320 136 640 162 1200" fill="none" stroke="#e88d43" stroke-opacity="0.2" stroke-width="7"/>
+
+  <!-- right curtain -->
+  <path d="M900 0 H704 C722 210 692 420 734 660 C756 790 730 990 770 1200 H900 Z" fill="url(#curtain)"/>
+  <path d="M858 0 C842 300 878 600 840 1200" fill="none" stroke="#2d0d08" stroke-opacity="0.45" stroke-width="14"/>
+  <path d="M800 0 C782 320 822 640 788 1200" fill="none" stroke="#2d0d08" stroke-opacity="0.35" stroke-width="10"/>
+  <path d="M742 0 C730 320 764 640 738 1200" fill="none" stroke="#e88d43" stroke-opacity="0.2" stroke-width="7"/>
+
+  <!-- curtain valance -->
+  <path d="M0 0 H900 V100 C790 148 700 80 608 126 C516 174 438 86 344 132 C250 176 154 88 72 132 C42 148 18 120 0 100 Z" fill="#2b0e08"/>
+  <path d="M0 100 C50 130 96 150 144 120 C234 72 300 162 390 126 C480 90 556 174 650 128 C742 84 820 152 900 100" fill="none" stroke="#d57a3a" stroke-opacity="0.32" stroke-width="4"/>
+  <g fill="#d57a3a" opacity="0.55">
+    <circle cx="90" cy="128" r="7"/>
+    <circle cx="190" cy="112" r="7"/>
+    <circle cx="290" cy="118" r="7"/>
+    <circle cx="390" cy="126" r="7"/>
+    <circle cx="490" cy="108" r="7"/>
+    <circle cx="590" cy="122" r="7"/>
+    <circle cx="690" cy="122" r="7"/>
+    <circle cx="790" cy="112" r="7"/>
+    <circle cx="852" cy="118" r="7"/>
+  </g>
+
+  <!-- audience seats -->
+  <g>
+    <path d="M24 1200 V1040 C24 998 56 974 96 974 H208 C248 974 280 998 280 1040 V1200 Z" fill="url(#seat)"/>
+    <path d="M280 1200 V1040 C280 998 312 974 352 974 H430 C470 974 502 998 502 1040 V1200 Z" fill="url(#seat)"/>
+    <path d="M502 1200 V1040 C502 998 534 974 574 974 H658 C698 974 730 998 730 1040 V1200 Z" fill="url(#seat)"/>
+    <path d="M730 1200 V1040 C730 998 762 974 802 974 H900 V1200 Z" fill="url(#seat)"/>
+  </g>
+  <rect x="0" y="1148" width="900" height="52" fill="#120906" opacity="0.72"/>
+
+  <!-- small warm accents -->
+  <g fill="#f2b15f">
+    <circle cx="456" cy="654" r="4" opacity="0.8"/>
+    <circle cx="426" cy="654" r="4" opacity="0.5"/>
+    <circle cx="486" cy="654" r="4" opacity="0.5"/>
+  </g>
+</svg>

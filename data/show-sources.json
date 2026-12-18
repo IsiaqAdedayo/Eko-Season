@@ -1,11 +1,42 @@
 {
-  "$comment": "Sources the scraper watches. Add an entry here and it is picked up on the next run, no code change needed. 'detty' reads the festival's schema.org event list and then its ticket pages for prices. 'jsonld' works on any page that publishes schema.org Event data (most modern ticketing pages do). 'eventbrite' reads a Lagos destination listing (parties, nightlife, music) and its embedded page data; set eventKind to 'party' for pages that are parties by definition, and maxPages to read more than the first page.",
+  "$comment": "Sources the scraper watches. Add an entry here and it is picked up on the next run, no code change needed. 'detty' reads the festival's schema.org event list and then its ticket pages for prices. 'jsonld' works on any page that publishes schema.org Event data (most modern ticketing pages do). 'follow' (the older name is 'listing') reads a listing page for its event links, then reads each event page the same way as 'jsonld' — for platforms that publish Event data only on the event page. 'eventbrite' reads a Lagos destination listing (parties, nightlife, music) and its embedded page data; set eventKind to 'party' for pages that are parties by definition, and maxPages to read more than the first page. Set titleAliases to map a platform's billing of a night we already list onto our own title, so one night stays one card. A source has to publish a Lagos-only list (or schema.org address data we can filter on): the reader labels every row Lagos. keepIf is a case-insensitive word pattern for feeds that mix shows with weddings and conferences; it is matched against the title and the organiser description.",
   "sources": [
     {
       "name": "Detty December Fest",
       "kind": "detty",
       "url": "https://dettydecfest.com/events/",
       "wpApi": "https://dettydecfest.com/wp-json/wp/v2"
+    },
+    {
+      "name": "Tikkets Lagos",
+      "kind": "listing",
+      "url": "https://www.tikkets.io/",
+      "linkPattern": "/event/",
+      "maxEvents": 40
+    },
+    {
+      "name": "Shows.ng — Lagos",
+      "kind": "follow",
+      "url": "https://shows.ng/events/lagos",
+      "linkPattern": "/event/",
+      "maxEvents": 40,
+      "keepIf": "\\b(live music|listening party|concert|festival|party|parties|rave|dj|comedy|theatre|theater|fashion|performance|night out|club night|afrobeats|amapiano)\\b"
+    },
+    {
+      "name": "Tix · Dot360",
+      "kind": "listing",
+      "url": "https://tix.dot360.co/",
+      "linkPattern": "/event/",
+      "maxEvents": 40,
+      "titleAliases": {
+        "detty december fest grand opening concert ft wizkid": "Grand Opening Concert ft. Wizkid",
+        "tungba christmas christmas day special": "Tungba Christmas",
+        "ms lauryn hill ft yg marley zion marley": "Lauryn Hill ft. YG Marley & Zion Marley",
+        "detty december fest ft summer walker fridayy and odeal": "Detty Decmber Fest ft Summer Walker and Fridayy",
+        "detty december festival village nights 1": "Village Night",
+        "detty december festival village nights 2": "Village Night",
+        "detty december festival club x": "Club X"
+      }
     },
     {
       "name": "Eventbrite Lagos — parties",
@@ -37,5 +68,32 @@
       "maxPages": 3
     }
   ],
-  "watchlist": []
+  "watchlist": [],
+  "$pending": [
+    {
+      "name": "Tix Africa",
+      "url": "https://tix.africa/",
+      "why": "Every page answers 403 to a server request, even with a browser user agent (bot wall, not robots.txt). /api/events returns the app shell only. Needs its own adapter, most likely a headless browser."
+    },
+    {
+      "name": "Nairabox",
+      "url": "https://nairabox.com/",
+      "why": "Angular app: every path, including the guessed /api/* paths, returns the same 17 KB HTML shell, and the pages carry no schema.org data. Needs its own adapter against its JSON API."
+    },
+    {
+      "name": "eGotickets",
+      "url": "https://egotickets.com/",
+      "why": "Every page answers 403 to a server request, like Tix Africa. Needs its own adapter."
+    },
+    {
+      "name": "JMBTicket",
+      "url": "https://jmbticket.com/",
+      "why": "No schema.org data, but /api/events returns JSON with title, venue, city, startsAt, ticketTypes and banner image. A small JSON adapter would cover it."
+    },
+    {
+      "name": "Eventor Nigeria",
+      "url": "https://eventornigeria.com/explore",
+      "why": "Publishes schema.org Event data, but the list mixes Lagos with Owerri and Abuja and the reader labels every row Lagos. Needs a city filter before it can be added."
+    }
+  ]
 }

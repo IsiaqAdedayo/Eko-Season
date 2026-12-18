@@ -21,6 +21,7 @@ export function ReportForm({ page, row, label, kind, fallbackEmail }: Props) {
     "idle",
   );
   const [reference, setReference] = useState<string | null>(null);
+  const [emailed, setEmailed] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   const tooShort = detail.trim().length < 10;
@@ -58,22 +59,27 @@ export function ReportForm({ page, row, label, kind, fallbackEmail }: Props) {
         body: JSON.stringify({ issue, page, row, label, kind, detail, email, website: trap }),
       });
 
+      const data = (await response.json().catch(() => ({}))) as {
+        id?: string;
+        emailed?: boolean;
+        error?: string;
+      };
+
       if (response.status === 201) {
-        const data = (await response.json()) as { id: string };
-        setReference(data.id);
+        setReference(data.id ?? null);
+        setEmailed(Boolean(data.emailed));
         setStatus("done");
         return;
       }
 
+      // 503: no mail and no store. 502: a mail key is set but the message did
+      // not go out — both are handled by the fallback block below.
       if (response.status === 503) {
         setError("store-unavailable");
         setStatus("error");
         return;
       }
 
-      const data = (await response.json().catch(() => ({}))) as {
-        error?: string;
-      };
       setError(data.error ?? "That did not go through.");
       setStatus("error");
     } catch {
@@ -86,6 +92,11 @@ export function ReportForm({ page, row, label, kind, fallbackEmail }: Props) {
     return (
       <div className="rounded-2xl border border-ink/10 bg-white/70 p-6">
         <p className="font-display text-2xl leading-tight">Got it.</p>
+        {emailed && (
+          <p className="mt-3 text-sm leading-relaxed text-ink/80">
+            The message is in our inbox.
+          </p>
+        )}
         <p className="mt-3 text-sm leading-relaxed text-ink/80">
           We will check this against the source the row cites. If it holds, the
           row is fixed and its verified date moves to the day we checked it. If
@@ -219,9 +230,10 @@ export function ReportForm({ page, row, label, kind, fallbackEmail }: Props) {
                 Send this correction by email
               </a>
             </>
-          ) : error === "network" ? (
+          ) : error === "network" || error === "mail-failed" ? (
             <p>
-              That did not reach us — check the connection and try again, or{" "}
+              That did not reach us — your message is still in this box. Try
+              again in a moment, or{" "}
               <a
                 href={fallbackHref()}
                 className="underline decoration-ember underline-offset-2"

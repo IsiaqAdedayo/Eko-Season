@@ -1,0 +1,55 @@
+{
+  "generatedAt": "2026-12-14T19:04:39.425Z",
+  "added": [
+    {
+      "id": "party-with-dj-bee",
+      "title": "Party With DJ Bee",
+      "date": "2027-01-02"
+    },
+    {
+      "id": "rsvp-now-fans-n-bants-the-emirates-faceoff-watch-party",
+      "title": "🚨 RSVP Now- Fans N Bants: The Emirates Faceoff Watch Party",
+      "date": "2026-12-09"
+    },
+    {
+      "id": "the-shoday-experience",
+      "title": "The Shoday Experience",
+      "date": "2026-12-06"
+    },
+    {
+      "id": "rsvp-now-fans-n-bants-clash-of-the-titans-watch-party",
+      "title": "🚨RSVP Now- Fans N Bants: Clash of The Titans Watch Party",
+      "date": "2026-11-29"
+    },
+    {
+      "id": "hideout-party",
+      "title": "Hideout Party",
+      "date": "2026-11-14"
+    },
+    {
+      "id": "tde-4-0-rise-of-the-unicorn",
+      "title": "TDE 4.0 Rise of The Unicorn",
+      "date": "2026-10-17"
+    },
+    {
+      "id": "fans-n-bants-super-sunday-watch-party",
+      "title": "Fans N Bants Super Sunday Watch Party",
+      "date": "2026-09-06"
+    },
+    {
+      "id": "all-white-luxury-yacht-party",
+      "title": "ALL WHITE LUXURY YACHT PARTY",
+      "date": "2026-12-20"
+    }
+  ],
+  "moved": [
+    {
+      "id": "octo-frequency",
+      "title": "Octo Frequency",
+      "date": "2026-12-21",
+      "fields": [
+        "date"
+      ]
+    }
+  ]
+}

@@ -26,6 +26,7 @@ import {
   priceBadge,
   priceLabel,
   showEvents,
+  timeLabel,
   type ShowEvent,
   whereLabel,
 } from "../../lib/shows";
@@ -80,6 +81,9 @@ function ShowRow({ event }: { event: ShowEvent }) {
       <div className="min-w-0">
         <p className="text-[10px] uppercase tracking-[0.2em] text-gilt-300">
           {dateRange(event)}
+          {timeLabel(event) && (
+            <span className="ml-2 text-cream/70">· {timeLabel(event)}</span>
+          )}
           {isParty(event) && (
             <span className="ml-2 text-cream/55">· Party</span>
           )}
@@ -406,7 +410,10 @@ export default async function TonightPage({ searchParams }: PageProps) {
               </p>
             </div>
 
-            <ul className="mt-4 grid gap-2">
+            {/* grid-cols-1, not a bare grid: the auto track was sized to the
+                longest nowrap title, so on a phone the list pushed the whole
+                page sideways instead of truncating. */}
+            <ul className="mt-4 grid grid-cols-1 gap-2">
               {parties.map((event) => (
                 <PartyRow key={event.id} event={event} />
               ))}

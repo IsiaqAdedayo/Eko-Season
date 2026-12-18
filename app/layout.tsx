@@ -24,10 +24,18 @@ const TITLE = "Èkó Season — the Lagos guide";
 const DESCRIPTION =
   "Where to go, what to eat, who is playing and how to move around Lagos, month after month.";
 
+/**
+ * One graph for the whole site: the publication and the website it publishes.
+ * Page-level breadcrumbs and FAQ blocks live in their own routes (lib/seo.ts).
+ */
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   title: TITLE,
   description: DESCRIPTION,
+  icons: {
+    icon: [{ url: "/icon.svg" }, { url: "/favicon.ico" }],
+    apple: [{ url: "/icon.svg", sizes: "any" }],
+  },
   openGraph: {
     type: "website",
     siteName: "Èkó Season",
@@ -47,10 +55,6 @@ export const metadata: Metadata = {
   twitter: { card: "summary_large_image" },
 };
 
-/**
- * One graph for the whole site: the publication and the website it publishes.
- * Page-level breadcrumbs and FAQ blocks live in their own routes (lib/seo.ts).
- */
 const siteLd = {
   "@context": "https://schema.org",
   "@graph": [
@@ -73,6 +77,7 @@ const siteLd = {
     },
   ],
 };
+
 
 export default function RootLayout({
   children,

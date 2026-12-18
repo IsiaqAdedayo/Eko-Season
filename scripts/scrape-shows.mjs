@@ -29,6 +29,12 @@ const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const DATA_FILE = path.join(ROOT, "data/shows.json");
 const SOURCES_FILE = path.join(ROOT, "data/show-sources.json");
 const STATUS_FILE = path.join(ROOT, "data/show-source-status.json");
+/** Each source's count per run, so a silent truncation shows up as a drop. */
+
+/** What moved since the last run, for the "new this week" strip. */
+const CHANGES_FILE = path.join(ROOT, "data/show-changes.json");
+/** Finished ids the browser's saved list ships with. */
+const PAST_FILE = path.join(ROOT, "data/past-show-ids.json");
 
 const DRY_RUN = process.argv.includes("--dry-run");
 const ALLOW_DROP = process.argv.includes("--allow-drop");
@@ -111,6 +117,86 @@ function isoDate(value) {
   return Number.isNaN(date.getTime()) ? null : date.toISOString().slice(0, 10);
 }
 
+/**
+ * The day a source published, in Lagos time: "2026-12-17".
+ *
+ * `isoDate` reads a timestamp in UTC, which moves a Lagos midnight back to the
+ * day before ("T00:00:00+01:00" becomes 23:00Z on the 16th). A show is on the
+ * day the venue keeps, so the day is read on the venue's clock too.
+ */
+function lagosDate(value) {
+  if (!value) return null;
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) return null;
+  return new Intl.DateTimeFormat("en-CA", {
+    timeZone: "Africa/Lagos",
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+  }).format(date);
+}
+
+/**
+ * The clock time a source published, in Lagos time: "22:00".
+ *
+ * A date alone cannot tell a reader whether a party starts at 7pm or 10pm, and
+ * the ticket pages publish the time anyway. Nothing is guessed: a source with
+ * no time keeps null, and one that gives midnight ("T23:00:00Z" = 00:00 here)
+ * is kept as written rather than treated as "no time".
+ */
+function lagosTime(value) {
+  const raw = String(value ?? "").trim();
+  // No time in the string means none was published. Midnight or noon sentinel
+  // timestamps are how platforms publish a date on its own; reading either as
+  // a start time would turn our guess into the organiser's schedule.
+  if (!/T\d{2}:\d{2}/.test(raw)) return null;
+  // Midnight is a date published with a clock attached, whatever zone it
+  // arrives in: "T00:00:00+01:00" is as much a sentinel as "T00:00:00Z", and
+  // reading the first as a start time would print "Starts 00:00" for a show
+  // nobody said starts at midnight.
+  if (/T00:00:00(\.0+)?(Z|[+-]\d{2}:?\d{2})?$/.test(raw)) return null;
+  if (/T12:00:00(\.0+)?(Z|[+-]00:?00)?$/.test(raw)) return null;
+
+  // A timestamp with no zone is the venue's own clock, already in Lagos: keep
+  // it as written. Shifting it through UTC would move every party by an hour.
+  if (!/(Z|[+-]\d{2}:?\d{2})$/.test(raw)) return raw.slice(11, 16);
+
+  const date = new Date(raw);
+  if (Number.isNaN(date.getTime())) return null;
+  return new Intl.DateTimeFormat("en-GB", {
+    timeZone: "Africa/Lagos",
+    hour: "2-digit",
+    minute: "2-digit",
+    hour12: false,
+  }).format(date);
+}
+
+/**
+ * What the ticket page says about buying, in three states only.
+ *
+ * "Limited" is the platform's own word (schema.org LimitedAvailability), not
+ * our guess from a count we cannot see.
+ */
+function availabilityOf(offers) {
+  const values = [].concat(offers ?? []).map((offer) => String(offer?.availability ?? ""));
+  if (values.length === 0) return null;
+  if (values.every((value) => /SoldOut/i.test(value))) return "sold_out";
+  if (values.some((value) => /LimitedAvailability/i.test(value))) return "limited";
+  if (values.some((value) => /InStock|PreOrder|OnlineOnly/i.test(value))) return "on_sale";
+  return null;
+}
+
+/**
+ * A source sometimes bills the same night differently from the row we hold.
+ * `titleAliases` in data/show-sources.json maps that billing to the title we
+ * already use, so one night stays one card instead of two.
+ */
+function withAlias(event, source) {
+  const aliases = source.titleAliases ?? {};
+  const target = aliases[titleKey(event.title)];
+  return target && target !== event.title ? { ...event, title: target } : event;
+}
+
 const ENTITIES = { "&amp;": "&", "&#039;": "'", "&#8217;": "'", "&#8211;": "–", "&quot;": '"', "&#8220;": "“", "&#8221;": "”" };
 
 const decodeEntities = (value) =>
@@ -185,12 +271,58 @@ const isShowRow = (event) =>
   !NOT_AN_EVENT_RE.test(event.title) &&
   !(FOOD_ONLY_RE.test(event.title) && !PARTY_WORDS.test(event.title));
 
-/** Venue/area/city, shared by both adapters. */
-const locationOf = (node) => ({
-  venue: node?.location?.name ?? null,
-  area: node?.location?.address?.addressStreet ?? null,
-  city: node?.location?.address?.addressLocality ?? "Lagos",
-});
+/**
+ * One usable image URL from whatever shape a source publishes: a string, a
+ * list, or an ImageObject with `url`/`contentUrl`. Data URIs and empties are
+ * dropped, and a protocol-relative or root-relative path is resolved against
+ * the page it came from so the site never stores a broken reference.
+ */
+function imageFrom(value, base) {
+  for (const candidate of [].concat(value ?? [])) {
+    const raw =
+      typeof candidate === "string"
+        ? candidate
+        : (candidate?.url ?? candidate?.contentUrl ?? null);
+    if (!raw || /^data:/i.test(String(raw))) continue;
+    try {
+      // With no base, a relative path cannot be resolved — and a made-up host
+      // would be a broken link of our own making, so it is dropped instead.
+      const url = base ? new URL(String(raw), base) : new URL(String(raw));
+      if (url.protocol === "https:" || url.protocol === "http:") {
+        return url.toString();
+      }
+    } catch {
+      // Unparseable: try the next candidate rather than writing junk.
+    }
+  }
+  return null;
+}
+
+/**
+ * Venue/area/city, shared by both adapters.
+ *
+ * The city is always Lagos: this guide covers one city, and some platforms put
+ * a whole street address in `addressLocality`, which would otherwise land as
+ * the city of a Lagos event. The address text is read for the side of town
+ * instead, and kept as the area only when no known area matches.
+ */
+const locationOf = (node) => {
+  const address = node?.location?.address ?? {};
+  const parts = [
+    address.streetAddress,
+    address.addressLocality,
+    address.addressRegion,
+    address.addressStreet,
+  ].filter(Boolean);
+  const street = [address.addressStreet, address.streetAddress]
+    .find((value) => typeof value === "string" && value.trim()) ?? null;
+
+  return {
+    venue: node?.location?.name ?? null,
+    area: inferArea(address.name, ...parts) ?? street,
+    city: "Lagos",
+  };
+};
 
 /**
  * Event pages link to several shows (nav, related events). Pick the ticket
@@ -400,14 +532,19 @@ function classifyKind(sourceKind, title, tags) {
 function eventbriteRow(row, source) {
   const address = row.primary_venue?.address ?? {};
   const tags = (row.tags ?? []).map((tag) => tag.display_name).filter(Boolean);
+  const leadImage = imageFrom(row.image?.original?.url) ?? imageFrom(row.image?.url);
+  // Eventbrite shows one price currency per page and quotes USD for Lagos, so
+  // its offers are not read here; the ticket page's naira tiers come later.
+  const startTime = lagosTime(row.start_date);
+  const endTime = lagosTime(row.end_date);
 
   if (source.free && !isNightlifeRow(row.name, tags)) return null;
 
   return {
     title: decodeEntities(row.name).trim(),
     artists: [],
-    date: isoDate(row.start_date),
-    endDate: isoDate(row.end_date),
+    date: lagosDate(row.start_date),
+    endDate: lagosDate(row.end_date),
     venue: row.primary_venue?.name ?? null,
     // Title first: organiser addresses are often just "Lagos" while the name
     // says Oshodi or Magodo, and the area filter needs the side of town.
@@ -438,6 +575,10 @@ function eventbriteRow(row, source) {
     // list could drop the very tag that made it a party.
     tags,
     note: row.summary ? decodeEntities(row.summary).slice(0, 220) : null,
+    // The organiser's own artwork for the event, as Eventbrite serves it.
+    ...(leadImage ? { leadImage } : {}),
+    ...(startTime ? { startTime } : {}),
+    ...(endTime ? { endTime } : {}),
     // Enrichment reads a ticket page for naira prices; Eventbrite's are USD.
     noEnrich: true,
   };
@@ -538,11 +679,16 @@ async function dettyEvents(source, ticketMap, html = null) {
       for (const entry of node.itemListElement ?? []) {
         const event = entry?.item ?? entry;
         if (!event || !hasType(event, "Event") || !event.name) continue;
+        const leadImage = imageFrom(event.image, source.url);
+        const startTime = lagosTime(event.startDate);
+        const endTime = lagosTime(event.endDate);
         events.push({
           title: decodeEntities(event.name),
           artists: [],
-          date: isoDate(event.startDate),
-          endDate: isoDate(event.endDate),
+          date: lagosDate(event.startDate),
+          endDate: lagosDate(event.endDate),
+          ...(startTime ? { startTime } : {}),
+          ...(endTime ? { endTime } : {}),
           ...locationOf(event),
           priceFrom: null,
           currency: "NGN",
@@ -552,6 +698,7 @@ async function dettyEvents(source, ticketMap, html = null) {
           sourceUrl: source.url,
           kind: PARTY_WORDS.test(event.name) ? "party" : "show",
           note: event.description?.slice(0, 220) ?? null,
+          ...(leadImage ? { leadImage } : {}),
         });
       }
     }
@@ -568,12 +715,18 @@ async function jsonLdEvents(source, html = null) {
     if (!hasType(node, "Event") || !node.name) continue;
     const offers = [].concat(node.offers ?? []);
     const tiers = tiersFrom(offers);
+    const leadImage = imageFrom(node.image, source.url);
+    const startTime = lagosTime(node.startDate);
+    const endTime = lagosTime(node.endDate);
 
     events.push({
       title: decodeEntities(node.name),
+      ...(startTime ? { startTime } : {}),
+      ...(endTime ? { endTime } : {}),
+      ...(availabilityOf(offers) ? { availability: availabilityOf(offers) } : {}),
       artists: [].concat(node.performer ?? []).map((performer) => performer.name).filter(Boolean),
-      date: isoDate(node.startDate),
-      endDate: isoDate(node.endDate),
+      date: lagosDate(node.startDate),
+      endDate: lagosDate(node.endDate),
       ...locationOf(node),
       priceFrom: lowestPrice(tiers),
       currency: offers[0]?.priceCurrency ?? "NGN",
@@ -584,7 +737,67 @@ async function jsonLdEvents(source, html = null) {
       sourceUrl: source.url,
       kind: PARTY_WORDS.test(node.name) ? "party" : "show",
       note: null,
+      ...(leadImage ? { leadImage } : {}),
     });
+  }
+  return events;
+}
+
+/**
+ * A listing page that links to one page per event, where only the event page
+ * carries schema.org Event data (tix.dot360.co, tikkets.io and most Lagos
+ * platforms work this way). The listing page is read for its links, then each
+ * event page goes through the same reader as a `jsonld` source.
+ *
+ * A source declares this with `"kind": "follow"` (or `"listing"`, the older
+ * name): `linkPattern` says which links are events and `maxEvents` caps a run.
+ */
+async function listingEvents(source, html = null) {
+  const page = html ?? (await fetchText(source.url));
+  const base = new URL(source.url);
+  const pattern = source.linkPattern
+    ? new RegExp(source.linkPattern, "i")
+    : /\/event\/|\/events\/[a-z0-9-]{6,}/i;
+
+  const links = [
+    ...new Set(
+      [...page.matchAll(/href="([^"]+)"/g)]
+        .map((match) => {
+          try {
+            return new URL(match[1], base).toString();
+          } catch {
+            return null;
+          }
+        })
+        .filter((href) => {
+          if (!href) return false;
+          try {
+            const url = new URL(href);
+            return url.hostname === base.hostname && pattern.test(url.pathname);
+          } catch {
+            return false;
+          }
+        }),
+    ),
+  ].slice(0, source.maxEvents ?? 60);
+
+  const events = [];
+  for (const link of links) {
+    try {
+      const found = await jsonLdEvents({ ...source, url: link });
+      for (const event of found) {
+        events.push({
+          ...event,
+          // The listing is the source we watch; the event page is the link a
+          // reader can buy from.
+          sourceUrl: source.url,
+          ticketUrl: event.ticketUrl ?? link,
+        });
+      }
+    } catch (error) {
+      console.warn(`  ! could not read ${link}: ${error.message}`);
+    }
+    await sleep(150);
   }
   return events;
 }
@@ -604,14 +817,23 @@ async function enrichFromTicket(event) {
     if (matches < 2) return event;
 
     const tiers = tiersFrom(node.offers);
+    // Only fills a gap: the listing's own artwork wins over the ticket page's.
+    const leadImage = event.leadImage ?? imageFrom(node.image, event.ticketUrl);
+    const startTime = event.startTime ?? lagosTime(node.startDate);
+    const endTime = event.endTime ?? lagosTime(node.endDate);
+    const availability = availabilityOf(node.offers) ?? event.availability;
 
     return {
       ...event,
       venue: node.location?.name ?? event.venue,
+      ...(leadImage ? { leadImage } : {}),
+      ...(startTime ? { startTime } : {}),
+      ...(endTime ? { endTime } : {}),
+      ...(availability ? { availability } : {}),
       // The festival calendar is the source of truth for dates; the ticket
       // page only fills a date in when the calendar had none.
-      date: event.date ?? isoDate(node.startDate),
-      endDate: event.endDate ?? isoDate(node.endDate),
+      date: event.date ?? lagosDate(node.startDate),
+      endDate: event.endDate ?? lagosDate(node.endDate),
       tiers,
       priceFrom: lowestPrice(tiers),
       currency: node.offers?.[0]?.priceCurrency ?? event.currency,
@@ -632,16 +854,23 @@ const MISSING_RE =
  * event — or a host that no longer resolves) gets marked so the site stops
  * linking it. Bot walls and server trouble (403, 429, 5xx, timeouts) prove
  * nothing either way, so they return null and the previous mark stays.
+ *
+ * The same visit reads the event's own schema.org clock times, because a
+ * listing feed often publishes a date with no time. Nothing is guessed: a page
+ * with no times returns none, and the row keeps whatever it already had.
  */
-async function ticketLinkStatus(url) {
+async function ticketPageInfo(url) {
+  const empty = { status: null, startTime: null, endTime: null };
   try {
     const res = await fetch(url, {
       headers: { "user-agent": UA, accept: "text/html" },
       redirect: "follow",
       signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
     });
-    if (res.status === 404 || res.status === 410) return "dead";
-    if (!res.ok) return null;
+    if (res.status === 404 || res.status === 410) {
+      return { ...empty, status: "dead" };
+    }
+    if (!res.ok) return empty;
 
     const html = await res.text();
     const heading = [
@@ -654,14 +883,26 @@ async function ticketLinkStatus(url) {
       .replace(/\s+/g, " ")
       .trim();
 
-    return MISSING_RE.test(text) ? "dead" : "ok";
+    let startTime = null;
+    let endTime = null;
+    for (const node of jsonLdBlocks(html).flatMap((block) => flatten(block))) {
+      if (!hasType(node, "Event")) continue;
+      startTime ??= lagosTime(node.startDate);
+      endTime ??= lagosTime(node.endDate);
+    }
+
+    return {
+      status: MISSING_RE.test(text) ? "dead" : "ok",
+      startTime,
+      endTime,
+    };
   } catch (error) {
     // Only a host that does not resolve proves the page is gone. A timeout or
     // a dropped connection says nothing about the event, and a flaky network
     // must not mark half the parties as cancelled.
     const code = error?.cause?.code ?? error?.code ?? "";
-    if (code === "ENOTFOUND") return "dead";
-    return null;
+    if (code === "ENOTFOUND") return { ...empty, status: "dead" };
+    return empty;
   }
 }
 
@@ -742,9 +983,25 @@ function mergeEvents(existing, incoming) {
       "source",
       "kind",
       "tags",
+      "startTime",
+      "endTime",
+      "availability",
     ]) {
       if (fresh[field]) current[field] = fresh[field];
     }
+    // A clock is a fact from this run. When the source that owns a row stops
+    // publishing one (a midnight sentinel is not a time), the old value is no
+    // longer what the organiser said and must not outlive it. The ticket-page
+    // pass runs after this, so a time from the ticket page still lands.
+    for (const field of ["startTime", "endTime"]) {
+      if (!fresh[field] && fresh.source === current.source && current[field]) {
+        delete current[field];
+      }
+    }
+    // The image is whatever the organiser's listing carries this run; we keep
+    // no copy of our own, so the feed's URL is the one to hold.
+    if (fresh.leadImage) current.leadImage = fresh.leadImage;
+
     if (fresh.tiers.length) {
       current.tiers = fresh.tiers;
       current.priceFrom = fresh.priceFrom;
@@ -764,6 +1021,79 @@ function mergeEvents(existing, incoming) {
   }
 
   return { events: rows, added, updated };
+}
+
+/**
+ * What a write would change, one line per row and one line per field.
+ *
+ * A dry run that prints only the added rows hides the quiet edits — a time, a
+ * price, a ticket marked dead — which are the ones worth reading before the
+ * file is replaced.
+ */
+function reportDiff(before, after) {
+  const old = new Map(before.map((row) => [row.id, row]));
+  const fresh = new Set(after.map((row) => row.id));
+  const written = (value) => {
+    if (value === undefined || value === null || value === "") return "—";
+    if (typeof value === "string") return value.length > 64 ? `${value.slice(0, 61)}…` : value;
+    return JSON.stringify(value);
+  };
+
+  console.log("Diff against data/shows.json:");
+
+  for (const row of after) {
+    const prev = old.get(row.id);
+    if (!prev) {
+      console.log(`  + ${row.date}  ${row.title}  (new row)`);
+      continue;
+    }
+
+    const fields = [...new Set([...Object.keys(prev), ...Object.keys(row)])].sort();
+    const changes = fields.filter(
+      (field) => JSON.stringify(prev[field] ?? null) !== JSON.stringify(row[field] ?? null),
+    );
+    if (changes.length === 0) continue;
+
+    console.log(`  ~ ${row.date}  ${row.title}`);
+    for (const field of changes) {
+      console.log(`      ${field}: ${written(prev[field])} → ${written(row[field])}`);
+    }
+  }
+
+  for (const row of before) {
+    if (!fresh.has(row.id)) console.log(`  - ${row.date}  ${row.title}  (dropped)`);
+  }
+}
+
+/**
+ * Add finished ids to data/past-show-ids.json, keeping the ones already there.
+ *
+ * The saved list lives in the browser and cannot read the calendar, so it ships
+ * with this file and drops a saved night once the night is over. Ids are only
+ * added, never removed: a show that has finished stays finished.
+ */
+async function rememberFinished(ids) {
+  if (ids.length === 0) return;
+
+  let existing = [];
+  try {
+    const parsed = JSON.parse(await readFile(PAST_FILE, "utf8"));
+    existing = Array.isArray(parsed.ids) ? parsed.ids.filter((id) => typeof id === "string") : [];
+  } catch {
+    existing = [];
+  }
+
+  const merged = [...new Set([...existing, ...ids])].sort();
+  if (merged.length === existing.length) return;
+
+  await writeFile(
+    PAST_FILE,
+    `${JSON.stringify({ asOf: today(), ids: merged }, null, 2)}\n`,
+    "utf8",
+  );
+  console.log(
+    `  Remembered ${merged.length - existing.length} finished show(s) for the saved list`,
+  );
 }
 
 /** Refuse to write a file the site cannot render. */
@@ -787,6 +1117,10 @@ function assertWritable(events) {
 async function main() {
   const sources = JSON.parse(await readFile(SOURCES_FILE, "utf8"));
   const data = JSON.parse(await readFile(DATA_FILE, "utf8"));
+  // The merge edits the rows it is given in place, so "what changed" has to be
+  // read from a copy taken before it runs. Without this, a run that only
+  // corrected a field compared the file with itself and wrote nothing.
+  const original = structuredClone(data.events ?? []);
   // The window moves with the calendar. Pinned to a calendar year it would cut
   // off anything announced for January, and pinned to December it would throw
   // away every other month, so it rolls forward from today instead.
@@ -809,8 +1143,20 @@ async function main() {
           ? await dettyEvents(source, await dettyTicketMap(source))
           : source.kind === "eventbrite"
             ? await eventbriteEvents(source)
-            : await jsonLdEvents(source);
-      const usable = events.filter(isShowRow);
+            : source.kind === "listing" || source.kind === "follow"
+              ? await listingEvents(source)
+              : await jsonLdEvents(source);
+      // A platform can list anything a promoter pays for: a wedding, a reunion
+      // dinner, a faith gathering. `keepIf` is a word pattern matched against
+      // the title and the organiser's own description, so a whole-city feed can
+      // still feed a page that is only about shows and nights out.
+      const keepIf = source.keepIf ? new RegExp(source.keepIf, "i") : null;
+      const usable = events
+        .filter(isShowRow)
+        .filter(
+          (event) => !keepIf || keepIf.test(`${event.title} ${event.note ?? ""}`),
+        )
+        .map((event) => withAlias(event, source));
       console.log(`  ${source.name}: ${usable.length} event(s)`);
       health.push({ name: source.name, ok: true, events: usable.length, error: null });
       scraped = scraped.concat(usable);
@@ -847,10 +1193,34 @@ async function main() {
 
   // Health is worth keeping even when the shows themselves did not change:
   // a source that failed this run is the first sign of a stale calendar.
+  //
+  // The last eight counts per source live in the same file as the health, in
+  // `history`. A source can exit "ok" and still return half its usual list: a
+  // listing that quietly dropped to page one reads as a quiet week, and the
+  // counts are what let check-health see that drop. One file, not two.
   if (!DRY_RUN) {
+    let history = {};
+    try {
+      const previous = JSON.parse(await readFile(STATUS_FILE, "utf8"));
+      history = previous.history ?? {};
+    } catch {
+      // First run: start the history.
+    }
+
+    const day = today();
+    for (const entry of health) {
+      if (!entry.ok) continue;
+      const runs = (history[entry.name] ?? []).filter((run) => run.date !== day);
+      history[entry.name] = [...runs, { date: day, events: entry.events }].slice(-8);
+    }
+
     await writeFile(
       STATUS_FILE,
-      `${JSON.stringify({ checkedAt: new Date().toISOString(), sources: health }, null, 2)}\n`,
+      `${JSON.stringify(
+        { checkedAt: new Date().toISOString(), sources: health, history },
+        null,
+        2,
+      )}\n`,
       "utf8",
     );
   }
@@ -893,6 +1263,13 @@ async function main() {
 
   const dropped = events.length - kept.length;
 
+  // A night that has passed leaves the file, so the browser has no way to learn
+  // it is over. Keep its id in data/past-show-ids.json, which the saved list
+  // ships with, so a finished show drops out of a reader's list on its own.
+  const finishedIds = original
+    .filter((event) => (event.endDate ?? event.date) < cutoff)
+    .map((event) => event.id);
+
   // A show that has simply finished is expected, not an error: after the last
   // night every listed event is past, and the job still has to run. What must
   // not pass silently is a live show disappearing because a source broke, so
@@ -922,27 +1299,74 @@ async function main() {
     if (!event.ticketUrl) {
       delete next.ticketStatus;
     } else {
-      const status = await ticketLinkStatus(event.ticketUrl);
-      if (status) {
-        next.ticketStatus = status;
-        if (status === "dead") {
+      const info = await ticketPageInfo(event.ticketUrl);
+      if (info.status) {
+        next.ticketStatus = info.status;
+        if (info.status === "dead") {
           deadLinks += 1;
           console.log(`  × dead ticket link: ${event.title} — ${event.ticketUrl}`);
         }
       }
+      // The event page's own clock, only where the feed gave no time.
+      if (info.startTime && !next.startTime) next.startTime = info.startTime;
+      if (info.endTime && !next.endTime) next.endTime = info.endTime;
       await sleep(120);
     }
     verified.push(next);
   }
 
-  const changed = JSON.stringify(verified) !== JSON.stringify(data.events ?? []);
+  // The merge counts every intermediate edit, including a value that a second
+  // source put back to what the file already said. Report the net change only.
+  const beforeRows = new Map(original.map((row) => [row.id, row]));
+  const netAdded = verified.filter((row) => !beforeRows.has(row.id));
+  const netUpdated = verified.filter((row) => {
+    const prev = beforeRows.get(row.id);
+    return prev && JSON.stringify(prev) !== JSON.stringify(row);
+  });
+  const survivingIds = new Set(verified.map((row) => row.id));
+  const netDropped = original.filter((row) => !survivingIds.has(row.id));
+
+  // What moved since the last run, for the /shows "changed this week" strip.
+  // Only fields a reader would act on: a moved date, a new venue, a new price.
+  const previous = new Map(original.map((event) => [event.id, event]));
+  const moved = [];
+  for (const row of verified) {
+    const old = previous.get(row.id);
+    if (!old) continue;
+    const fields = [];
+    if (old.date !== row.date || (old.endDate ?? null) !== (row.endDate ?? null)) {
+      fields.push("date");
+    }
+    if ((old.venue ?? null) !== (row.venue ?? null)) fields.push("venue");
+    if ((old.priceFrom ?? null) !== (row.priceFrom ?? null)) fields.push("price");
+    if (fields.length > 0) {
+      moved.push({ id: row.id, title: row.title, date: row.date, fields });
+    }
+  }
+
+  const changed = JSON.stringify(verified) !== JSON.stringify(original);
 
   console.log(
     `  ${scraped.length} scraped, ${failed}/${total} source(s) failed, ` +
-      `added ${added.length}, updated ${updated.length}, dropped ${dropped}, ` +
+      `added ${netAdded.length}, updated ${netUpdated.length}, dropped ${netDropped.length}, ` +
       `${deadLinks} dead ticket link(s)`,
   );
-  for (const event of added) console.log(`    + ${event.date}  ${event.title}`);
+  for (const event of netAdded) console.log(`    + ${event.date}  ${event.title}`);
+
+  if (DRY_RUN) {
+    reportDiff(original, verified);
+    if (finishedIds.length > 0) {
+      console.log(
+        `Would add ${finishedIds.length} finished show id(s) to data/past-show-ids.json.`,
+      );
+    }
+    console.log(
+      "Dry run — nothing written: data/shows.json, data/show-changes.json and data/show-source-history.json are unchanged.",
+    );
+    return;
+  }
+
+  await rememberFinished(finishedIds);
 
   if (!changed) {
     console.log("No changes — nothing written.");
@@ -958,10 +1382,19 @@ async function main() {
     events: verified,
   };
 
-  if (DRY_RUN) {
-    console.log("Dry run — not writing data/shows.json");
-    return;
-  }
+  await writeFile(
+    CHANGES_FILE,
+    `${JSON.stringify(
+      {
+        generatedAt: new Date().toISOString(),
+        added: added.map((event) => ({ id: event.id, title: event.title, date: event.date })),
+        moved,
+      },
+      null,
+      2,
+    )}\n`,
+    "utf8",
+  );
 
   await writeFile(DATA_FILE, `${JSON.stringify(next, null, 2)}\n`, "utf8");
   console.log(`Wrote ${verified.length} events to data/shows.json`);

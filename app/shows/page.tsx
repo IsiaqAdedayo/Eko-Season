@@ -8,6 +8,7 @@ import { SeasonNotice } from "../../components/season-notice";
 import { ShowCalendar } from "../../components/show-calendar";
 import { Pagination } from "../../components/pagination";
 import { showEvents, showSourceHealth } from "../../lib/shows";
+import { ShowChanges } from "../../components/show-changes";
 import { todayInLagos } from "../../lib/schedule";
 import { showIsPast } from "../../lib/season";
 import { allPlaces } from "../../lib/place";
@@ -66,7 +67,7 @@ export default async function ShowsPage({ searchParams }: PageProps) {
     pageCount,
   );
   const start = (current - 1) * PAGE_SIZE;
-  const events = listed.slice(start, start + PAGE_SIZE);
+  const pageListed = listed.slice(start, start + PAGE_SIZE);
 
   return (
     <main className="bg-ink">
@@ -92,15 +93,16 @@ export default async function ShowsPage({ searchParams }: PageProps) {
           ← Back to the guide
         </Link>
         <SeasonNotice tone="dark" className="mt-6" />
+        <ShowChanges />
         <ShowCalendar events={listed} />
       </div>
       <BigShows
-        events={events}
+        events={pageListed}
         archived={upcoming.length === 0}
         pagination={
           <>
             <p className="mt-6 text-[11px] uppercase tracking-[0.2em] text-cream/55">
-              Showing {start + 1}–{start + events.length} of {listed.length}
+              Showing {start + 1}–{start + pageListed.length} of {listed.length}
             </p>
             <Pagination
               page={current}

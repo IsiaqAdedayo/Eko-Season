@@ -42,15 +42,29 @@ export default async function ReportPage({ searchParams }: Props) {
         </p>
 
         <h1 className="mt-4 font-display text-4xl leading-[1.05] sm:text-5xl">
-          Something wrong on a card?
+          {label || page ? (
+            <>Something wrong on a card?</>
+          ) : (
+            <>Report a correction</>
+          )}
         </h1>
 
         <p className="mt-4 max-w-xl text-[15px] leading-relaxed text-ink/75">
-          Every row on this site carries a source and a date we last read it.
-          That is a copy of what a source said, not a promise that a place still
-          opens its doors. If you know better, say so — the correction goes on
-          the row, and a confirmed fix moves that row&rsquo;s verified date to
-          the day we checked.
+          {label || page ? (
+            <>
+              Every row on this site carries a source and a date we last read it.
+              That is a copy of what a source said, not a promise that a place still
+              opens its doors. If you know better, say so — the correction goes on
+              the row, and a confirmed fix moves that row&rsquo;s verified date to
+              the day we checked.
+            </>
+          ) : (
+            <>
+              Tell us what is wrong and where. No account, no sign-in, and no email
+              needed unless you want one. The message goes to our inbox first, so a
+              report is never kept only in the site&rsquo;s store.
+            </>
+          )}
         </p>
 
         {(label || page) && (

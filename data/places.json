@@ -2278,5 +2278,47 @@
     "nights": [],
     "nightsSource": null,
     "nightsCheckedAt": null
+  },
+  {
+    "id": "zuma-lagos",
+    "name": "Zuma Lagos",
+    "category": "clubs",
+    "area": "Victoria Island",
+    "tagline": "Poolside club on Adeola Hopewell",
+    "price": "₦₦",
+    "address": "687 Adeola Hopewell Street, Victoria Island, Lagos",
+    "note": "UBA Building, 687 Adeola Hopewell Street, Victoria Island. Poolside club that hosts Detty December parties and club nights. The guide does not publish a cover figure for this venue; confirm the night's door and table prices with the promoter or box office.\n",
+    "gallery": [
+      "photo-1569924995012-c4c706bfcd51"
+    ],
+    "checkedAt": "2026-12-14",
+    "listedAt": "2026-12-14",
+    "nights": [],
+    "nightsSource": null,
+    "nightsCheckedAt": null,
+    "sourceUrls": {
+      "maps": "https://www.google.com/maps/search/Zuma+Lagos+Victoria+Island"
+    }
+  },
+  {
+    "id": "prince-albert-hall",
+    "name": "Prince Albert Hall",
+    "category": "culture",
+    "area": "Victoria Island",
+    "tagline": "Maroko event hall behind Shoprite",
+    "price": "₦₦",
+    "address": "1 Land Bridge Avenue, Maroko, Victoria Island, Lagos",
+    "note": "1 Land Bridge Avenue, Maroko, Victoria Island. Event venue used for concerts and shows. The guide does not publish a cover figure for this venue; confirm the night's door and ticket prices with the promoter or box office.\n",
+    "gallery": [
+      "photo-1569924995012-c4c706bfcd51"
+    ],
+    "checkedAt": "2026-12-14",
+    "listedAt": "2026-12-14",
+    "nights": [],
+    "nightsSource": null,
+    "nightsCheckedAt": null,
+    "sourceUrls": {
+      "maps": "https://www.google.com/maps/search/Prince+Albert+Hall+Maroko+Lagos"
+    }
   }
 ]

@@ -15,14 +15,55 @@ import {
   type PickKind,
 } from "../lib/shortlist";
 import { hitArea } from "../lib/touch-target";
+import pastShows from "../data/past-show-ids.json";
+
+/**
+ * Finished shows, written by scripts/stamp-past-shows.mjs before the build.
+ *
+ * A saved list lives in the browser, so it cannot read the calendar to learn
+ * that a night is over. Without this, a show from last week sat in the list
+ * and in the "Review & share" count until the reader cleared it by hand.
+ */
+const FINISHED = new Set<string>(pastShows.ids as string[]);
 
 function read(): Pick[] {
   try {
     const raw = window.localStorage.getItem(SHORTLIST_KEY);
     const parsed = raw ? JSON.parse(raw) : [];
-    return Array.isArray(parsed) ? parsed.filter(isPick).slice(0, MAX_PICKS) : [];
+    return Array.isArray(parsed)
+      ? parsed
+          .filter(isPick)
+          .filter((item) => !(item.kind === "show" && FINISHED.has(item.id)))
+          .slice(0, MAX_PICKS)
+      : [];
   } catch {
     return [];
+  }
+}
+
+/**
+ * Take a finished show out of the device's copy, not only out of the count.
+ *
+ * `read()` already hides a night that is over, but hiding leaves it in storage:
+ * the next build's id list is the only thing keeping it out, and a share link
+ * built by hand from an old list would still carry it. One write on load fixes
+ * the stored list itself.
+ */
+function pruneFinished() {
+  try {
+    const raw = window.localStorage.getItem(SHORTLIST_KEY);
+    if (!raw) return;
+    const parsed: unknown = JSON.parse(raw);
+    if (!Array.isArray(parsed)) return;
+
+    const kept = parsed
+      .filter(isPick)
+      .filter((item) => !(item.kind === "show" && FINISHED.has(item.id)));
+    if (kept.length !== parsed.length) {
+      window.localStorage.setItem(SHORTLIST_KEY, JSON.stringify(kept));
+    }
+  } catch {
+    // Storage can be blocked (private mode, quota); nothing to prune then.
   }
 }
 
@@ -40,6 +81,7 @@ export function useShortlist() {
   const [ready, setReady] = useState(false);
 
   useEffect(() => {
+    pruneFinished();
     const sync = () => setItems(read());
     sync();
     setReady(true);

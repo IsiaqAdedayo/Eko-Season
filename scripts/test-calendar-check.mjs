@@ -49,7 +49,13 @@ const clean = () => [
   })),
 ];
 
-async function run(events) {
+/**
+ * The check follows the real date, so the test pins one: 2026-12-01 keeps
+ * every table row in the future and makes the past-row case deliberate.
+ */
+const TODAY = "--today=2026-12-01";
+
+async function run(events, today = TODAY) {
   const file = path.join(dir, `shows-${Math.random().toString(16).slice(2)}.json`);
   await writeFile(
     file,
@@ -58,7 +64,7 @@ async function run(events) {
   );
   const result = spawnSync(
     process.execPath,
-    ["scripts/import-detty-calendar.mjs", "--check", "--data", file],
+    ["scripts/import-detty-calendar.mjs", "--check", "--data", file, today],
     { encoding: "utf8" },
   );
   return {
@@ -117,6 +123,32 @@ console.log("calendar check");
     "and lists it as not on the table",
     /not on this calendar table/.test(result.output) &&
       result.output.includes("stray-calendar-row"),
+    result.output,
+  );
+}
+
+{
+  // A finished night leaves the file with the next scrape. That is not drift —
+  // the check ran on 2026-12-14 against a file the morning refresh had just
+  // cleared, and failed on twelve shows that were already over.
+  const events = clean().filter((event) => event.id !== CALENDAR[0].id);
+  const result = await run(events, "--today=2027-01-15");
+  check(
+    "a finished row the refresh dropped does not fail",
+    result.status === 0 && /already past, not checked/.test(result.output),
+    result.output,
+  );
+}
+
+{
+  const events = [
+    ...clean(),
+    { ...desired(CALENDAR[0]), id: "past-stray-row", title: "A Past Stray" },
+  ];
+  const result = await run(events, "--today=2027-01-15");
+  check(
+    "a past stray row is left to the next refresh",
+    result.status === 0 && !result.output.includes("past-stray-row"),
     result.output,
   );
 }

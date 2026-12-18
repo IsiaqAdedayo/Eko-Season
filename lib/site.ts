@@ -3,7 +3,7 @@ import { imageUrl } from "./media";
 type NavLink = { href: string; label: string };
 
 export const SITE_URL = (
-  process.env.NEXT_PUBLIC_SITE_URL ?? process.env.NEXT_PUBLIC_BASE_URL ?? "https://eko-season.vercel.app"
+  process.env.NEXT_SITE_URL ?? process.env.NEXT_PUBLIC_BASE_URL ?? "https://eko-season.vercel.app"
 ).replace(/\/$/, "");
 
 /**

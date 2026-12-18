@@ -55,6 +55,28 @@ const REFRESH_LOG =
 const HEARTBEAT_DAYS = Number(process.env.REFRESH_HEARTBEAT_DAYS ?? 8);
 const DAY = 24 * 60 * 60 * 1000;
 
+/**
+ * Watch for a real January 2027 Nollywood cinema release page.
+ *
+ * This is informational only: it does not fail the health check when nothing is
+ * found, and it does not add anything to the movie slate.
+ */
+async function januaryMovieWatch() {
+  try {
+    const { execSync } = await import("node:child_process");
+    const stdout = execSync(
+      `node ${path.resolve(path.join(DATA_DIR, "..", "scripts", "wait-for-january-movies.mjs"))}`,
+      { encoding: "utf8", timeout: 60_000 },
+    );
+    for (const line of stdout.split("\n")) {
+      if (line.trim()) lines.push(`january-movies: ${line}`);
+    }
+  } catch (error) {
+    failures.push(`january-movies: watch failed (${error.message})`);
+  }
+}
+
+
 const FEEDS = [
   {
     label: "shows",
@@ -109,6 +131,40 @@ for (const feed of FEEDS) {
 
   if (items === 0) {
     failures.push(`${feed.label}: every source returned 0 items`);
+  }
+}
+
+// A source can exit "ok" and still return half its usual list — a listing that
+// quietly dropped to page one looks exactly like a quiet week. The scraper keeps
+// the count each run; this compares today with the runs before it.
+{
+  try {
+    const status = JSON.parse(
+      await readFile(path.join(DATA_DIR, "show-source-status.json"), "utf8"),
+    );
+    // The counts live with the health, so one file answers both questions.
+    const history = status.history ?? {};
+
+    for (const source of status.sources ?? []) {
+      if (!source.ok) continue;
+      // The last entry is this run; compare against the ones before it.
+      const earlier = (history[source.name] ?? []).slice(0, -1);
+      if (earlier.length < 3) continue;
+      const counts = earlier.map((run) => run.events).sort((a, b) => a - b);
+      const median = counts[Math.floor(counts.length / 2)];
+      if (median >= 3 && source.events < median * 0.6) {
+        failures.push(
+          `shows: ${source.name} returned ${source.events} of a usual ${median} — the listing may have truncated`,
+        );
+        lines.push(`shows: ${source.name} returned ${source.events}, usual ${median}`);
+      }
+    }
+  } catch (error) {
+    // A missing status file already failed above; a missing history inside it
+    // is not a failure, it just means there is nothing to compare yet.
+    if (error.code !== "ENOENT") {
+      failures.push(`shows: cannot read the source history (${error.message})`);
+    }
   }
 }
 
@@ -235,6 +291,8 @@ for (const feed of FEEDS) {
     }
   }
 }
+
+await januaryMovieWatch();
 
 for (const line of lines) console.log(line);
 

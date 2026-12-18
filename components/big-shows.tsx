@@ -2,6 +2,7 @@ import Link from "next/link";
 import { sections } from "../data/sections";
 import { hitArea } from "../lib/touch-target";
 import { CardArtwork } from "./card-artwork";
+import { imageUrl } from "../lib/media";
 import { ShortlistButton } from "./shortlist";
 import {
   Card,
@@ -13,15 +14,18 @@ import {
   CardMedia,
   CardNote,
   CardTitle,
+  photoZoom,
 } from "./card";
 import { upcomingShows } from "../lib/season";
 import {
+  availabilityLabel,
   dateRange,
   naira,
   priceLabel,
   showEvents,
   showsImportedAt,
   showsUpdatedAt,
+  timeLabel,
   whereLabel,
   type ShowEvent,
 } from "../lib/shows";
@@ -42,20 +46,34 @@ export function ShowCard({
 }) {
   const artists = event.artists ?? [];
   const nights = nightsOf(event);
+  const availability = availabilityLabel(event);
+  const time = timeLabel(event);
 
   return (
     /* Same card as a place: no panel, no border, no lift. The artwork sits on
        the section's own ink ground, the words sit under it, and the only
        movement on hover is the artwork's slow zoom. */
     <Card>
-      {/* No hover zoom here: this panel is drawn from type, and scaling it
+      {/* A poster when the organiser published one, and the drawn date panel
+          when they did not. The drawn panel gets no hover zoom: scaling it
           would zoom the date rather than a photograph. */}
       <CardMedia>
-        <CardArtwork
-          date={event.date}
-          left={nights > 1 ? `${nights} nights` : "One night"}
-          right={event.area ?? "Lagos"}
-        />
+        {event.leadImage ? (
+          <img
+            src={imageUrl(event.leadImage, 900, 675)}
+            /* The title sits right below the picture, so repeating it here
+               would only make a screen reader say it twice. */
+            alt=""
+            loading="lazy"
+            className={`h-full w-full object-cover ${photoZoom}`}
+          />
+        ) : (
+          <CardArtwork
+            date={event.date}
+            left={nights > 1 ? `${nights} nights` : "One night"}
+            right={event.area ?? "Lagos"}
+          />
+        )}
 
         <ShortlistButton
           kind="show"
@@ -67,10 +85,10 @@ export function ShowCard({
       </CardMedia>
 
       <CardCaption>
-        {/* The artwork already carries the night, so only the cases it cannot
-            show — a run of several nights, or an archived show — get a line
-            here. */}
-        {nights > 1 && (
+        {/* The drawn panel already carries the night. A poster does not: it
+            may print a different date, or none, so the date we hold is printed
+            under it. */}
+        {(nights > 1 || event.leadImage) && (
           <CardEyebrow tone="dark">{dateRange(event)}</CardEyebrow>
         )}
         {archived && (
@@ -98,7 +116,17 @@ export function ShowCard({
 
         <CardNote tone="dark">{whereLabel(event)}</CardNote>
 
+        {time && (
+          <p className="text-[11px] text-cream/70">Starts {time}</p>
+        )}
+
         <p className="mt-2 text-sm font-medium">{priceLabel(event)}</p>
+
+        {availability && (
+          <p className="text-[10px] uppercase tracking-[0.14em] text-gilt-300">
+            {availability}
+          </p>
+        )}
 
         {event.tiers.length > 0 && (
           <ul className="mt-1 space-y-1 text-[11px] text-cream/55">

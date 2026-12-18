@@ -56,6 +56,64 @@ not an automatic rewrite of the public data. The site degrades by showing the la
 known-good listings, and only the movies page can become visibly stale when the
 film source list has not been advanced to the next month.
 
+## Show sources
+
+`data/show-sources.json` lists the pages the show scraper reads. Add an entry and
+the next run picks it up; no code change. Every entry has a `name`, a `kind` and a
+`url`.
+
+- `listing` — reads a listing page for its event links, then reads each event page
+  for its schema.org Event data. The older name is `follow`; both do the same
+  thing. Use it for a platform that publishes Event data on the event page only.
+- `jsonld` — the default, used for any other kind: reads one page that already
+  publishes schema.org Event data.
+- `detty` — the Detty December festival: its schema.org list, then its ticket pages
+  for prices.
+- `eventbrite` — a Lagos Eventbrite listing, plus the data stored in the page.
+
+A `listing` source adds two fields to its URL:
+
+- `linkPattern` — a pattern (a regular expression, case ignored) that every event
+  link contains, for example `"/event/"`. A link that does not match is ignored.
+  With no pattern, the scraper looks for `/event/` or a long `/events/…` slug.
+- `maxEvents` — the most event pages to read in one run, which caps the run time
+  (default 60).
+
+Two optional fields narrow a mixed feed. `keepIf` is a word pattern matched
+against the title and the organiser description, and `titleAliases` maps a
+platform billing onto a title we already list, so one night stays one card.
+
+A source must publish a Lagos-only list, or schema.org address data we can filter
+on, because the reader labels every row Lagos. A platform that blocks a server
+request waits in `$pending` with the reason instead of being added.
+
+## Report form mail
+
+`/report` posts to `/api/report`. With `RESEND_API_KEY` set, the route mails the
+report to `REPORT_EMAIL` (default `isiaqadedayo@outlook.com`) as plain text, with
+the reader's address as reply-to when they gave one. It also writes
+the corrections store, under the same reference the mail carries. Without a key
+the route writes the store only, as before. Set `REPORT_FROM` once a sending
+domain is verified.
+
+**The store.** With `DATABASE_URL` set (Neon calls it that; Vercel's integration
+calls it `POSTGRES_URL`), corrections live in a Postgres table, so a report
+survives a deploy. The table is made on first use; there is no migration step.
+Without the variable the store is `data/corrections.json`, which is what dev, the
+tests and a laptop use. `npm run corrections` loads `.env.local` and speaks to
+the same database, so `list` and `resolve` work against the deployed records.
+
+Mail is still the primary record: the route mails first and writes second. If
+the write fails and a mail went out, the form still reports success, because the
+report was delivered.
+
+The local file needs a writable `data/` directory. On Vercel the serverless file
+system is not shared between instances and does not survive a deploy, which is
+why the database is the store there. Resolving a place correction still edits
+`data/places.json` on the machine that runs the command, so that change needs a
+commit like any other data edit.
+
+
 ### Checking that alerts actually appear
 
 macOS can swallow `osascript` notifications (permissions, Focus, Do Not Disturb),

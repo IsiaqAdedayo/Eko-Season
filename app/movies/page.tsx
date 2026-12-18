@@ -23,9 +23,17 @@ import {
   movieSourceHealth,
   screeningAtLagosCinemas,
   type MovieEvent,
-} from "../../lib/movies";import { allPlaces, getPlace } from "../../lib/place";
-import { imageSrcSet, imageUrl } from "../../lib/media";import { longDate, todayInLagos } from "../../lib/schedule";
+} from "../../lib/movies";
+import { allPlaces, getPlace } from "../../lib/place";
+import { imageSrcSet, imageUrl, movieCover, movieEventCover } from "../../lib/media";
+import { longDate, todayInLagos } from "../../lib/schedule";
 import { SITE_URL } from "../../lib/site";
+import curated from "../../data/movies-curated.json";
+
+const CURATED_LABEL =
+  "Films in Nigerian cinemas — curated watch list";
+const CURATED_NOTE =
+  "This is not a box-office ranking. It is a short, edited list of films currently in Nigerian cinemas or closely announced. Each entry is tied to a reachable cinema or distributor page.";
 
 export const revalidate = 3600;
 
@@ -41,47 +49,67 @@ export const metadata: Metadata = {
     title: "Movies in Lagos",
     description:
       "What's in Nigerian cinemas now and what's coming — Nollywood releases, venues and where to buy tickets.",
-    // The social card is app/movies/opengraph-image.tsx.
   },
 };
 
-const LAGOS_CINEMA_IDS = ["ebonylife-cinemas", "silverbird-galleria", "ozone-cinemas", "purple-maryland", "dream-park"];
+const LAGOS_CINEMA_IDS = [
+  "ebonylife-cinemas",
+  "silverbird-galleria",
+  "ozone-cinemas",
+  "purple-maryland",
+  "dream-park",
+];
 
 function cinemaTag(cinemaId: string) {
   const place = getPlace(cinemaId);
   if (!place) return null;
   return (
-    <span className="inline-flex items-center gap-1 rounded-full bg-ink/[0.06] px-2.5 py-0.5 text-[11px] text-ink">
-      <span className="text-gilt-500" aria-hidden>●</span>
+    <span
+      className="inline-flex items-center gap-1 rounded-full bg-ink/[0.06] px-2.5 py-0.5 text-[11px] text-ink"
+    >
+      <span className="text-gilt-500" aria-hidden>
+        ●
+      </span>
       {place.name}
     </span>
   );
 }
 
-function MovieCard({ movie, today }: { movie: MovieEvent; today: string }) {
+function MovieCard({ movie, today }: { movie: import("../../lib/movies").MovieEvent; today: string }) {
   const lagosCinemas = screeningAtLagosCinemas(movie);
-  // Running dates end: a film that opened in November is not "now showing"
-  // in February just because its start date is in the past.
   const nowShowing =
     movie.date <= today && (movie.endDate ?? movie.date) >= today;
   const comingSoon = movie.date > today;
 
   return (
-    // Films are addressable by anchor on this page, not as their own route: the
-    // slate is four titles of title + date + cinemas, rebuilt every month, so a
-    // page per film would be thin, duplicated, and churn its URL monthly. The
-    // title is therefore not a link — a card that cannot go anywhere should not
-    // tint on hover like the ones that can.
     <Card id={movie.id}>
-      {/* Every card opens with artwork, so the grid stays image-led like the
-          places and dishes grids. No hover zoom: this panel is drawn from type,
-          not a photograph. */}
       <CardMedia>
-        <CardArtwork date={movie.date} left="In Nigerian cinemas" />
-        {/* The band already carries the date, so the chip only states status. */}
-        <span className="absolute right-3 top-3 rounded-full bg-cream/95 px-2.5 py-1 text-[11px] font-medium text-ink shadow-[0_1px_2px_rgba(23,16,11,0.18)]">
-          {nowShowing ? "Now showing" : comingSoon ? "Coming soon" : "Finished"}
-        </span>
+        {movieEventCover(movie) && (
+          <>
+            <img
+              src={movieEventCover(movie).src}
+              alt={movieEventCover(movie).alt}
+              loading="lazy"
+              decoding="async"
+              className="h-full w-full object-cover"
+            />
+            <span
+              className="absolute right-3 top-3 rounded-full bg-cream/95 px-2.5 py-1 text-[11px] font-medium text-ink shadow-[0_1px_2px_rgba(23,16,11,0.18)]"
+            >
+              {nowShowing ? "Now showing" : comingSoon ? "Coming soon" : "Finished"}
+            </span>
+          </>
+        )}
+        {!movieEventCover(movie) && (
+          <>
+            <CardArtwork date={movie.date} left="In Nigerian cinemas" />
+            <span
+              className="absolute right-3 top-3 rounded-full bg-cream/95 px-2.5 py-1 text-[11px] font-medium text-ink shadow-[0_1px_2px_rgba(23,16,11,0.18)]"
+            >
+              {nowShowing ? "Now showing" : comingSoon ? "Coming soon" : "Finished"}
+            </span>
+          </>
+        )}
       </CardMedia>
 
       <CardCaption>
@@ -115,9 +143,6 @@ function MovieCard({ movie, today }: { movie: MovieEvent; today: string }) {
 
 function BestCinemaCard({ place }: { place: (typeof allPlaces)[0] }) {
   return (
-    // A place card for the cinema: same photograph-on-the-ground treatment as
-    // every other grid. The title carries the card's one link, and "Open in
-    // Maps" lifts above that overlay so both destinations stay tappable.
     <Card>
       <CardMedia ground="sand">
         <img
@@ -129,7 +154,9 @@ function BestCinemaCard({ place }: { place: (typeof allPlaces)[0] }) {
           decoding="async"
           className={`h-full w-full object-cover object-[50%_42%] ${photoZoom}`}
         />
-        <span className="absolute left-3 top-3 rounded-full bg-cream/95 px-2.5 py-1 text-[11px] font-medium tracking-[0.1em] text-ink shadow-[0_1px_2px_rgba(23,16,11,0.18)]">
+        <span
+          className="absolute left-3 top-3 rounded-full bg-cream/95 px-2.5 py-1 text-[11px] font-medium tracking-[0.1em] text-ink shadow-[0_1px_2px_rgba(23,16,11,0.18)]"
+        >
           {place.price}
         </span>
       </CardMedia>
@@ -158,15 +185,75 @@ function BestCinemaCard({ place }: { place: (typeof allPlaces)[0] }) {
   );
 }
 
+function CuratedCard({ movie }: { movie: import("../../lib/media").CuratedMovieEntry }) {
+  return (
+    <Card id={movie.id}>
+      <CardMedia aspect="3/4" className="bg-ink">
+        {movieCover(movie) && (
+          <img
+            src={movieCover(movie).src}
+            alt={movieCover(movie).alt}
+            loading="lazy"
+            decoding="async"
+            className="h-full w-full object-contain"
+          />
+        )}
+        {!movieCover(movie) && (
+          <CardArtwork
+            date={curated.updatedAt.slice(0, 10)}
+            left="Curated watch list"
+          />
+        )}
+      </CardMedia>
+
+      <CardCaption>
+        <CardTitle>{movie.title}</CardTitle>
+
+        {movie.note ? <CardNote>{movie.note}</CardNote> : null}
+
+        {movie.playFrom && (
+          <CardLine>
+            Playing from {new Date(movie.playFrom).toLocaleDateString(
+              "en-GB",
+              { day: "numeric", month: "short", year: "numeric" },
+            )}
+          </CardLine>
+        )}
+
+        {movie.where && <CardLine>{movie.where}</CardLine>}
+
+        {movie.sourceName && movie.sourceUrl && (
+          <a
+            href={movie.sourceUrl}
+            target="_blank"
+            rel="noreferrer"
+            className="mt-2 inline-block text-[11px] text-gilt-500 underline decoration-ink/25 underline-offset-4 hover:decoration-ink"
+          >
+            {movie.sourceName}
+          </a>
+        )}
+
+        {movie.coverCredit && movie.coverCreditUrl && (
+          <a
+            href={movie.coverCreditUrl}
+            target="_blank"
+            rel="noreferrer"
+            className="inline-block text-[11px] text-muted underline decoration-ink/20 underline-offset-4 hover:decoration-ink"
+          >
+            Poster: {movie.coverCredit}
+          </a>
+        )}
+      </CardCaption>
+    </Card>
+  );
+}
+
 export default function MoviesPage() {
-  // "Now showing" is a fact about today, not about the day this file changed.
   const today = todayInLagos();
   const nowShowing = movieEvents.filter(
     (m) => m.date <= today && (m.endDate ?? m.date) >= today,
   );
   const comingSoon = movieEvents.filter((m) => m.date > today);
-  // The newest date on file (a release, or the end of a run), so an empty list
-  // can say when it stopped instead of implying nothing plays anywhere.
   const lastDateOnFile = movieEvents
     .map((m) => m.endDate ?? m.date)
     .sort()
@@ -196,24 +283,45 @@ export default function MoviesPage() {
       />
       <div className="mx-auto max-w-7xl px-6 pt-8 sm:px-10">
         <nav className="flex items-center justify-between text-[11px] uppercase tracking-[0.2em] text-muted">
-          <Link href="/" className={`relative transition hover:text-ink ${hitArea}`}>
+          <Link
+            href="/"
+            className={`relative transition hover:text-ink ${hitArea}`}
+          >
             ← Èkó Season
           </Link>
-          <Link href="/shows" className={`relative transition hover:text-ink ${hitArea}`}>
+          <Link
+            href="/shows"
+            className={`relative transition hover:text-ink ${hitArea}`}
+          >
             Big shows
           </Link>
         </nav>
 
         <header className="mt-10 max-w-2xl">
-          <p className="text-xs uppercase tracking-[0.3em] text-gilt-500">Screen time</p>
+          <p className="text-xs uppercase tracking-[0.3em] text-gilt-500">
+            Screen time
+          </p>
           <h1 className="mt-3 font-display text-4xl leading-tight sm:text-5xl">
             Movies in Lagos
           </h1>
           <p className="mt-3 text-sm leading-relaxed text-muted">
-            What's on in Nigerian cinemas now and what's coming next — Nollywood releases, where to watch them,
-            and the Lagos cinemas worth choosing. Updated from cinema listings and release trackers.
+            What's on in Nigerian cinemas now and what's coming next — Nollywood
+            releases, where to watch them, and the Lagos cinemas worth choosing.
+            Updated from cinema listings and release trackers.
           </p>
         </header>
+
+        {curated.entries.length > 0 && (
+          <section className="mt-12 border-t border-ink/10 pt-10">
+            <h2 className="font-display text-2xl">{CURATED_LABEL}</h2>
+            <p className="mt-2 text-sm text-muted">{CURATED_NOTE}</p>
+            <CardGrid className="mt-5">
+              {curated.entries.map((movie) => (
+                <CuratedCard key={movie.id} movie={movie} />
+              ))}
+            </CardGrid>
+          </section>
+        )}
 
         <SeasonNotice className="mt-8" />
 
@@ -259,7 +367,8 @@ export default function MoviesPage() {
           <section className="mt-14">
             <h2 className="font-display text-2xl">Coming to cinemas</h2>
             <p className="mt-2 text-sm text-muted">
-              Scheduled releases — dates are what the distributor announced, so confirm on the cinema page before you travel.
+              Scheduled releases — dates are what the distributor announced, so
+              confirm on the cinema page before you travel.
             </p>
             <CardGrid className="mt-5">
               {comingSoon.map((movie) => (
@@ -273,8 +382,9 @@ export default function MoviesPage() {
           <section className="mt-16 border-t border-ink/10 pt-10">
             <h2 className="font-display text-2xl">Best cinemas in Lagos</h2>
             <p className="mt-2 text-sm text-muted">
-              The Lagos cinemas in the guide. EbonyLife and Silverbird Galleria are the ones to pick for Nollywood premieres;
-              Ozone is the pick on the mainland.
+              The Lagos cinemas in the guide. EbonyLife and Silverbird Galleria
+              are the ones to pick for Nollywood premieres; Ozone is the pick on
+              the mainland.
             </p>
             <CardGrid className="mt-5">
               {lagosCinemas.map((place) => (
@@ -290,10 +400,11 @@ export default function MoviesPage() {
           <p className="mt-1 text-[11px] leading-relaxed text-muted">
             Sources on the last run:{" "}
             {movieSourceHealth
-              .map((source) =>
-                source.ok
-                  ? `${source.name} (${source.films} film${source.films === 1 ? "" : "s"})`
-                  : `${source.name} (unreachable)`,
+              .map(
+                (source) =>
+                  source.ok
+                    ? `${source.name} (${source.films} film${source.films === 1 ? "" : "s"})`
+                    : `${source.name} (unreachable)`,
               )
               .join(" · ")}
             .
@@ -310,8 +421,8 @@ export default function MoviesPage() {
           >
             Silverbird Cinemas
           </a>{" "}
-          and Nollywood release trackers. Showtimes change — check the cinema page on the day.
-          Weather not great?{" "}
+          and Nollywood release trackers. Showtimes change — check the cinema
+          page on the day. Weather not great?{" "}
           <Link
             href="/weather"
             className="underline decoration-ink/25 underline-offset-4 hover:decoration-ink"

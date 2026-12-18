@@ -34,6 +34,16 @@ export type ShowEvent = {
   /** The platform's own tags, kept so the party decision is auditable. */
   tags?: string[];
   /**
+   * Clock time the organiser published, in Lagos time ("22:00"). Absent when
+   * the source published a date with no time, which is common — never filled
+   * from another night.
+   */
+  startTime?: string | null;
+  endTime?: string | null;
+  /** What the ticket page says about buying, in the platform's own word. */
+  availability?: "on_sale" | "limited" | "sold_out";
+  /** The place card this venue is, when we cover it. */
+  /**
    * A free ticket is listed for this event.
    *
    * Eventbrite's free-events feed proves a free tier exists, not that entry is
@@ -100,6 +110,31 @@ export const dateRange = (event: ShowEvent) =>
     : shortDate(event.date);
 
 export const isParty = (event: ShowEvent) => event.kind === "party";
+
+/**
+ * The published clock time, as one line. A start alone is not a range, and an
+ * absent time says nothing rather than "all night".
+ */
+export const timeLabel = (event: Pick<ShowEvent, "startTime" | "endTime">) => {
+  if (!event.startTime) return null;
+  return event.endTime && event.endTime !== event.startTime
+    ? `${event.startTime} – ${event.endTime}`
+    : event.startTime;
+};
+
+const AVAILABILITY: Record<string, string> = {
+  on_sale: "On sale",
+  limited: "Limited tickets",
+  sold_out: "Sold out",
+};
+
+/** The ticket page's own word for buying, or nothing when it said nothing. */
+export const availabilityLabel = (event: Pick<ShowEvent, "availability">) =>
+  event.availability ? (AVAILABILITY[event.availability] ?? null) : null;
+
+/** Comparison key for the duplicate guard. */
+export const titleKey = (title: string) =>
+  title.toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
 
 /**
  * A venue only counts when the organiser named one.

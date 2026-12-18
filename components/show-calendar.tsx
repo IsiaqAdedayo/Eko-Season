@@ -60,17 +60,29 @@ function MonthGrid({ from, events }: { from: string; events: ShowEvent[] }) {
         {days.map(({ date, day, events: onDay }) => (
           <div
             key={date}
-            className={`min-h-[52px] rounded-lg border p-1 sm:min-h-[74px] sm:p-1.5 ${
+            /* A phone cell is about forty pixels wide: "2 shows" does not fit
+               in words, and the overflow drew the count over the next day's
+               number. So a phone gets a dot, a wider screen gets the count and
+               the first title. */
+            className={`min-h-[44px] overflow-hidden rounded-lg border px-1 py-1 sm:min-h-[74px] sm:px-1.5 sm:py-1.5 ${
               onDay.length > 0
                 ? "border-cream/20 bg-cream/[0.06]"
                 : "border-cream/[0.06]"
             }`}
           >
-            <p className="text-[11px] text-cream/55">{day}</p>
+            <p className="text-[11px] leading-none text-cream/55">{day}</p>
             {onDay.length > 0 && (
               <>
-                <p className="mt-1 whitespace-nowrap text-[9px] font-medium text-gilt-300 sm:text-[10px]">
-                  {onDay.length} show{onDay.length === 1 ? "" : "s"}
+                <p className="mt-1 text-[10px] font-medium text-gilt-300">
+                  <span aria-hidden className="sm:hidden">
+                    •
+                  </span>
+                  <span className="hidden sm:inline">
+                    {onDay.length} show{onDay.length === 1 ? "" : "s"}
+                  </span>
+                  <span className="sr-only sm:hidden">
+                    {onDay.length} show{onDay.length === 1 ? "" : "s"}
+                  </span>
                 </p>
                 <p className="mt-0.5 hidden text-[10px] leading-tight text-cream/55 sm:block">
                   {onDay[0].title.length > 26

@@ -3,6 +3,9 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { SiteFooter } from "../../components/site-footer";
 import { ShareActions } from "../../components/share-actions";
+import { ListTools } from "../../components/list-tools";
+import { todayInLagos } from "../../lib/schedule";
+import { showIsPast } from "../../lib/season";
 import { calendarHref } from "../../lib/ics";
 import { imageUrl } from "../../lib/media";
 import { getPlace, mapsRoute, type Place } from "../../lib/place";
@@ -72,6 +75,7 @@ export async function generateMetadata({
 export default async function ListPage({ searchParams }: PageProps) {
   const { places, shows } = await resolve(searchParams);
   const total = places.length + shows.length;
+  const today = todayInLagos();
   // Two or more places become a route; a single place already has a map link.
   const route = mapsRoute(places);
 
@@ -99,6 +103,21 @@ export default async function ListPage({ searchParams }: PageProps) {
               ? `${summarise(places, shows)} picked from the guide. Send it on, or open anything below for prices and directions.`
               : "This link has no places or shows on it yet. Open any card in the guide and tap the + to start one."}
           </p>
+
+          <ListTools
+            items={[
+              ...places.map((place) => ({
+                kind: "place" as const,
+                id: place.id,
+                label: place.name,
+              })),
+              ...shows.map((show) => ({
+                kind: "show" as const,
+                id: show.id,
+                label: show.title,
+              })),
+            ]}
+          />
 
           {total > 0 && (
             <div className="mt-6 flex flex-wrap items-center gap-3">
@@ -180,28 +199,41 @@ export default async function ListPage({ searchParams }: PageProps) {
           <section className="mt-10">
             <h2 className="font-display text-2xl">Shows</h2>
             <div className="mt-4 space-y-3">
-              {shows.map((show) => (
-                <Link
-                  key={show.id}
-                  href={`/shows/${show.id}`}
-                  className="flex flex-col gap-2 rounded-2xl bg-ink p-4 text-cream transition hover:bg-ink/90 sm:flex-row sm:items-center sm:justify-between"
-                >
-                  <div className="min-w-0">
-                    <p className="text-[10px] uppercase tracking-[0.2em] text-gilt-300">
-                      {dateRange(show)}
+              {shows.map((show) => {
+                const finished = showIsPast(show, today);
+                return (
+                  <Link
+                    key={show.id}
+                    href={`/shows/${show.id}`}
+                    className="flex gap-4 rounded-2xl bg-ink p-4 text-cream transition hover:bg-ink/90"
+                  >
+                    {show.leadImage && (
+                      <img
+                        src={imageUrl(show.leadImage, 240)}
+                        alt=""
+                        loading="lazy"
+                        className="h-16 w-16 shrink-0 rounded-xl object-cover"
+                      />
+                    )}
+                    <div className="min-w-0 flex-1">
+                      <p className="text-[10px] uppercase tracking-[0.2em] text-gilt-300">
+                        {dateRange(show)}
+                      </p>
+                      <p className="mt-1 font-display text-lg leading-tight">
+                        {show.title}
+                      </p>
+                      <p className="mt-1 text-xs text-cream/55">
+                        {whereLabel(show)}
+                      </p>
+                    </div>
+                    <p className="shrink-0 self-start text-sm text-cream/90 sm:self-center sm:text-right">
+                      {/* A finished show stays readable but stops looking
+                          bookable — that is the row that got stuck before. */}
+                      {finished ? "Finished" : priceLabel(show)}
                     </p>
-                    <p className="mt-1 font-display text-lg leading-tight">
-                      {show.title}
-                    </p>
-                    <p className="mt-1 text-xs text-cream/55">
-                      {whereLabel(show)}
-                    </p>
-                  </div>
-                  <p className="shrink-0 text-sm text-cream/90 sm:text-right">
-                    {priceLabel(show)}
-                  </p>
-                </Link>
-              ))}
+                  </Link>
+                );
+              })}
             </div>
           </section>
         )}

@@ -1,35 +1,103 @@
 {
-  "checkedAt": "2026-12-07T06:27:31.311Z",
+  "checkedAt": "2026-12-14T19:03:27.254Z",
   "sources": [
     {
       "name": "Detty December Fest",
-      "ok": false,
-      "events": 0,
-      "error": "fetch failed"
+      "ok": true,
+      "events": 12,
+      "error": null
+    },
+    {
+      "name": "Tikkets Lagos",
+      "ok": true,
+      "events": 11,
+      "error": null
+    },
+    {
+      "name": "Shows.ng — Lagos",
+      "ok": true,
+      "events": 5,
+      "error": null
+    },
+    {
+      "name": "Tix · Dot360",
+      "ok": true,
+      "events": 9,
+      "error": null
     },
     {
       "name": "Eventbrite Lagos — parties",
-      "ok": false,
-      "events": 0,
-      "error": "fetch failed"
+      "ok": true,
+      "events": 28,
+      "error": null
     },
     {
       "name": "Eventbrite Lagos — nightlife",
-      "ok": false,
-      "events": 0,
-      "error": "fetch failed"
+      "ok": true,
+      "events": 23,
+      "error": null
     },
     {
       "name": "Eventbrite Lagos — music",
-      "ok": false,
-      "events": 0,
-      "error": "fetch failed"
+      "ok": true,
+      "events": 19,
+      "error": null
     },
     {
       "name": "Eventbrite Lagos — free",
-      "ok": false,
-      "events": 0,
-      "error": "fetch failed"
+      "ok": true,
+      "events": 16,
+      "error": null
     }
-  ]
+  ],
+  "history": {
+    "Detty December Fest": [
+      {
+        "date": "2026-12-14",
+        "events": 12
+      }
+    ],
+    "Tikkets Lagos": [
+      {
+        "date": "2026-12-14",
+        "events": 11
+      }
+    ],
+    "Tix · Dot360": [
+      {
+        "date": "2026-12-14",
+        "events": 9
+      }
+    ],
+    "Eventbrite Lagos — parties": [
+      {
+        "date": "2026-12-14",
+        "events": 28
+      }
+    ],
+    "Eventbrite Lagos — nightlife": [
+      {
+        "date": "2026-12-14",
+        "events": 23
+      }
+    ],
+    "Eventbrite Lagos — music": [
+      {
+        "date": "2026-12-14",
+        "events": 19
+      }
+    ],
+    "Eventbrite Lagos — free": [
+      {
+        "date": "2026-12-14",
+        "events": 16
+      }
+    ],
+    "Shows.ng — Lagos": [
+      {
+        "date": "2026-12-14",
+        "events": 5
+      }
+    ]
+  }
 }

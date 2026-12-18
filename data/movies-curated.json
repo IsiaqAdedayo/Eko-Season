@@ -1,0 +1,103 @@
+{
+  "$comment": "Short edited list of films currently in Nigerian cinemas or closely announced for the December run. This is not a box-office ranking, not a scraped calendar, and not a complete Lagos cinema schedule. It is a watch list. Each entry needs a real source URL and a rough play period. When a film's run ends, remove it instead of letting it age here.",
+  "coverRule": {
+    "enabled": true,
+    "brief": "Add a real poster only when all three checks pass.",
+    "checks": [
+      "URL returns a real image — direct fetch gives a usable image, not an HTML page.",
+      "Image is attributable — the source page is a real cinema, distributor, studio, credited press gallery, or film database record that matches the exact film title and release year.",
+      "Card credit matches the source — the cover credit on the card points to the same source as the cover."
+    ],
+    "note": "Rule state: ON for five curated entries with TMDB posters checked on 2026-12-18. Each poster URL returned image/jpeg and each TMDB record matched the exact title and 2026 release year. Bestie has no TMDB poster, so it uses the neutral fallback illustration.",
+    "neutralFallback": "When there is no verified cover, show /images/movies-fallback.svg with the alt text: Illustration only — not the film’s poster."
+  },
+  "updatedAt": "2026-12-18T12:00:00.000Z",
+  "label": "Films in Nigerian cinemas — curated watch list",
+  "note": "This list is edited by hand from cinema schedule pages and distributor announcements. It is not a box-office ranking. Confirm the day's showtimes on the cinema page before you travel.",
+  "entries": [
+    {
+      "id": "avengers-doomsday",
+      "title": "Avengers: Doomsday",
+      "playFrom": "2026-12-17",
+      "playThrough": null,
+      "where": "Silverbird Cinemas, Ikeja and Victoria Island",
+      "sourceName": "Silverbird Cinemas — Ikeja showtimes",
+      "sourceUrl": "https://silverbirdcinemas.com/cinema/ikeja/",
+      "note": "Advance screenings from 17 December 2026 at Silverbird Cinemas, Ikeja. Foreign blockbuster; confirm the Lagos showtimes on the cinema page.",
+      "cover": "https://image.tmdb.org/t/p/w342/jzPwsojjFStf5lR5Nm07w2hH56G.jpg",
+      "coverAlt": "Poster for Avengers: Doomsday",
+      "coverCredit": "TMDB",
+      "coverCreditUrl": "https://www.themoviedb.org/movie/1003596"
+    },
+    {
+      "id": "dune-part-three",
+      "title": "Dune: Part Three",
+      "playFrom": "2026-12-17",
+      "playThrough": null,
+      "where": "Silverbird Cinemas, Ikeja",
+      "sourceName": "Silverbird Cinemas — Ikeja showtimes",
+      "sourceUrl": "https://silverbirdcinemas.com/cinema/ikeja/",
+      "note": "Advance screenings from 17 December 2026 at Silverbird Cinemas, Ikeja. Listed alongside Avengers: Doomsday; confirm the Lagos schedule on the cinema page.",
+      "cover": "https://image.tmdb.org/t/p/w342/glt0v4I89rMWstDNCaFXc5SNyO1.jpg",
+      "coverAlt": "Poster for Dune: Part Three",
+      "coverCredit": "TMDB",
+      "coverCreditUrl": "https://www.themoviedb.org/movie/1170608"
+    },
+    {
+      "id": "the-four",
+      "title": "The Four: No One Fights Alone",
+      "playFrom": "2026-12-11",
+      "playThrough": null,
+      "where": "Silverbird Cinemas, Ikeja",
+      "sourceName": "Silverbird Cinemas — Ikeja showtimes",
+      "sourceUrl": "https://silverbirdcinemas.com/cinema/ikeja/",
+      "note": "Nollywood release, 11 December 2026, currently showing at Silverbird Cinemas, Ikeja.",
+      "cover": "https://image.tmdb.org/t/p/w342/wrbg0vWOZNuGT1E6PLSdzFkHlte.jpg",
+      "coverAlt": "Poster for The Four: No One Fights Alone",
+      "coverCredit": "TMDB",
+      "coverCreditUrl": "https://www.themoviedb.org/movie/1753884"
+    },
+    {
+      "id": "baba-segi-wives",
+      "title": "The Secret Lives of Baba Segi's Wives",
+      "playFrom": "2026-12-02",
+      "playThrough": null,
+      "where": "Silverbird Cinemas, Ikeja",
+      "sourceName": "Silverbird Cinemas — Ikeja showtimes",
+      "sourceUrl": "https://silverbirdcinemas.com/cinema/ikeja/",
+      "note": "Nollywood release, 2 December 2026, currently showing at Silverbird Cinemas, Ikeja.",
+      "cover": "https://image.tmdb.org/t/p/w342/6khwtQpSPI6MfDrqekz8vMwsYlZ.jpg",
+      "coverAlt": "Poster for The Secret Lives of Baba Segi's Wives",
+      "coverCredit": "TMDB",
+      "coverCreditUrl": "https://www.themoviedb.org/movie/1744003"
+    },
+    {
+      "id": "violent-night-2",
+      "title": "Violent Night 2",
+      "playFrom": "2026-12-04",
+      "playThrough": null,
+      "where": "Silverbird Cinemas, Ikeja",
+      "sourceName": "Silverbird Cinemas — Ikeja showtimes",
+      "sourceUrl": "https://silverbirdcinemas.com/cinema/ikeja/",
+      "note": "Foreign release, 4 December 2026, currently showing at Silverbird Cinemas, Ikeja.",
+      "cover": "https://image.tmdb.org/t/p/w342/t0zYMWVgI04TaPfKRmsDWzHkwJ2.jpg",
+      "coverAlt": "Poster for Violent Night 2",
+      "coverCredit": "TMDB",
+      "coverCreditUrl": "https://www.themoviedb.org/movie/1078446"
+    },
+    {
+      "id": "bestie-toyin",
+      "title": "Bestie",
+      "playFrom": "2026-12-16",
+      "playThrough": null,
+      "where": "Silverbird Galleria, Victoria Island; Silverbird Cinemas, Ikeja",
+      "sourceName": "Silverbird Cinemas — Galleria showtimes",
+      "sourceUrl": "https://silverbirdcinemas.com/cinema/galleria/",
+      "note": "Toyin Abraham's Christmas release, expected in Nigerian cinemas from 16 December. Detailed plot and full venue list are still being announced — check the cinema page on the day.",
+      "cover": null,
+      "coverAlt": null,
+      "coverCredit": null,
+      "coverCreditUrl": null
+    }
+  ]
+}

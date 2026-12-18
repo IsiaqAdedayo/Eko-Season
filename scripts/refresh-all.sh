@@ -138,6 +138,13 @@ data=$?
 health=$?
 [ "$health" -ne 0 ] && status=$health
 
+# One file is derived from data/shows.json rather than scraped: the list of
+# finished shows, which lets a saved list drop a night that is over. It is
+# rebuilt here, after the data has landed.
+"$NODE_BIN" scripts/stamp-past-shows.mjs
+finished=$?
+[ "$finished" -ne 0 ] && status=$finished
+
 # The Detty December calendar is a hand-kept table, not a feed, so a scrape that
 # quietly drops one of its rows (or rewrites a date or venue) would otherwise go
 # unnoticed. --check compares the table in the repo against data/shows.json and
@@ -147,10 +154,10 @@ calendar=$?
 [ "$calendar" -ne 0 ] && status=$calendar
 
 echo "after:  $(counts)" | tee -a "$LOG_FILE"
-echo "===== exit ${status} (shows ${shows}, movies ${movies}, data ${data}, health ${health}, calendar ${calendar}) =====" | tee -a "$LOG_FILE"
+echo "===== exit ${status} (shows ${shows}, movies ${movies}, data ${data}, health ${health}, finished ${finished}, calendar ${calendar}) =====" | tee -a "$LOG_FILE"
 
 if [ "$status" -ne 0 ]; then
-  notify "refresh exited ${status} — shows ${shows}, movies ${movies}, data ${data}, health ${health}, calendar ${calendar}. Log: ${LOG_FILE}"
+  notify "refresh exited ${status} — shows ${shows}, movies ${movies}, data ${data}, health ${health}, finished ${finished}, calendar ${calendar}. Log: ${LOG_FILE}"
 else
   echo "ok" >> "$LOG_FILE"
 fi

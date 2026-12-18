@@ -1,17 +1,46 @@
 import { hitArea } from "../../../lib/touch-target";
 import type { Metadata } from "next";
-import Link from "next/link";
 import { notFound } from "next/navigation";
+import Link from "next/link";
 import { SiteFooter } from "../../../components/site-footer";
 import { JsonLd } from "../../../components/json-ld";
 import { ShareActions } from "../../../components/share-actions";
 import { ReportLink } from "../../../components/report-link";
 import { imageUrl, photoCredit, venuePhotos, galleryAltText, showFallbackAlt } from "../../../lib/media";
-import { dateRange, showEvents, venueLabel, venueName } from "../../../lib/shows";
+import {
+  availabilityLabel,
+  dateRange,
+  naira,
+  priceLabel,
+  showEvents,
+  timeLabel,
+  venueLabel,
+  venueName,
+} from "../../../lib/shows";
+import { getPlace, type Place } from "../../../lib/place";
 import { SITE_URL, SOCIAL_IMAGE } from "../../../lib/site";
 import { calendarHref } from "../../../lib/ics";
+import type { ShowEvent } from "../../../lib/shows";
 
 type Props = { params: Promise<{ id: string }> };
+
+type VenueLinkShow = Pick<ShowEvent, "venue"> & { venueId?: string };
+
+function placeLink(show: VenueLinkShow) {
+  if (!show.venueId) return venueLabel(show as ShowEvent);
+  const place = getPlace(show.venueId);
+  if (!place) return venueLabel(show as ShowEvent);
+  return (
+    <Link
+      href={`/places/${place.id}`}
+      className="text-ink hover:text-ink/80"
+      aria-label={`${place.name}, ${place.area}`}
+    >
+      {place.name}
+    </Link>
+  );
+}
+
 
 export default async function ShowPage({ params }: Props) {
   const { id } = await params;
@@ -61,8 +90,19 @@ export default async function ShowPage({ params }: Props) {
     </>
   ) : null;
 
-  const startDate = show.date;
-  const endDate = show.endDate ?? show.date;
+  // schema.org wants a full timestamp. A show whose source published a clock
+  // time should say so here, not send a bare date that reads as midnight to a
+  // search engine. Lagos is UTC+1 all year, with no daylight saving.
+  const stamp = (date: string, clock?: string | null) =>
+    clock ? `${date}T${clock}:00+01:00` : date;
+  const startDate = stamp(show.date, show.startTime);
+  // An end clock only pairs with a real end date (a night that runs to 03:00
+  // ends on the next day); without one, the date stays a date.
+  const endDate = show.endDate
+    ? stamp(show.endDate, show.endTime)
+    : stamp(show.date, show.startTime && show.endTime && show.endTime > show.startTime ? show.endTime : null);
+  const time = timeLabel(show);
+  const availability = availabilityLabel(show);
 
   return (
     <main className="min-h-screen bg-cream">
@@ -110,12 +150,18 @@ export default async function ShowPage({ params }: Props) {
           <Link href="/" className={`relative transition hover:text-ink ${hitArea}`}>
             Ekó Season
           </Link>
-          <span className="text-ink/30">/</span>
+          <span aria-hidden className="text-muted">
+            /
+          </span>
           <Link href="/shows" className={`relative transition hover:text-ink ${hitArea}`}>
             Shows
           </Link>
-          <span className="text-ink/30">/</span>
-          <span className="text-white/70">{show.title}</span>
+          <span aria-hidden className="text-muted">
+            /
+          </span>
+          {/* The page's own name sits in ink, the trail in muted: white on the
+              cream page was cream on cream and almost unreadable. */}
+          <span className="text-ink">{show.title}</span>
         </nav>
 
         <div className="mt-6 flex flex-col items-start gap-2 sm:mt-8 sm:flex-row sm:items-end">
@@ -126,7 +172,14 @@ export default async function ShowPage({ params }: Props) {
             {/* Venue and area are not always published, so the line is built
                 from what exists — a missing part drops out, not its separator. */}
             <p className="mt-2 text-sm text-muted">
-              {[show.date, venueLabel(show), show.area].filter(Boolean).join(" · ")}
+              {[
+                dateRange(show),
+                time ? `Starts ${time}` : null,
+                placeLink(show),
+                show.area,
+              ]
+                .filter(Boolean)
+                .join(" · ")}
             </p>
           </div>
         </div>
@@ -146,15 +199,51 @@ export default async function ShowPage({ params }: Props) {
         <p className="mt-2 text-[11px] text-muted">
           {leadCredit?.venue
             ? `Photography: ${leadCredit.author} (${leadCredit.license}) - ${leadCredit.source ?? "Wikimedia Commons"}. More on the page below.`
-            : "Illustrative photography - not the venue itself."}
+            : show.leadImage
+              ? "Event artwork from the organiser's listing - not a photograph of the venue."
+              : "Illustrative photography - not the venue itself."}
           {credits.length > 0 &&
             " " + `More from ${leadCredit?.source ?? "Wikimedia Commons"}: ${credits.map((credit) => credit.author + " (" + credit.license + ")").join(", ")}.`}
         </p>
 
+        {availability && (
+          <div className="mt-5 flex flex-wrap items-center gap-x-5 gap-y-2 text-sm">
+            <span className="rounded-full border border-ink/15 px-3 py-1 text-[11px] uppercase tracking-[0.14em] text-ink/70">
+              {availability}
+            </span>
+          </div>
+        )}
+
+        {/* Price and ticket tiers, when the source published them. */}
+        {(show.priceFrom != null || show.tiers.length > 0) && (
+          <div className="mt-6 border-t border-ink/10 pt-6">
+            <p className="text-[11px] uppercase tracking-[0.2em] text-muted">
+              Price
+            </p>
+            <p className="mt-1 text-sm text-ink">{priceLabel(show)}</p>
+            {show.tiers.length > 0 && (
+              <ul className="mt-3 space-y-1 text-sm text-ink/80">
+                {show.tiers.map((tier) => (
+                  <li key={tier.name} className="flex justify-between gap-4">
+                    <span className={tier.soldOut ? "line-through" : ""}>
+                      {tier.name.trim()}
+                    </span>
+                    <span className="font-medium">{naira(tier.price)}</span>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </div>
+        )}
+
         <div className="mt-6 flex flex-wrap gap-2">
           <div className="flex flex-col gap-1">
             <span className="text-[11px] uppercase tracking-[0.2em] text-muted">When</span>
-            <p className="text-sm">{show.date}</p>
+            <p className="text-sm">
+              {[dateRange(show), time ? `Starts ${time}` : null]
+                .filter(Boolean)
+                .join(" · ")}
+            </p>
           </div>
           <div className="flex flex-col gap-1">
             <span className="text-[11px] uppercase tracking-[0.2em] text-muted">Learn more</span>

@@ -103,10 +103,10 @@ export function CardGrid({
 }
 
 /**
- * The 4:3 media frame. It is `relative` because every badge, pill and save
- * button on a card floats on the picture; `rounded-2xl` is the shape the
- * caption's link overlay matches, so a tap anywhere in the frame belongs to the
- * card.
+ * The media frame. The default is 4:3; poster cards can use 3:4 for a taller
+ * frame. It is `relative` because every badge, pill and save button on a card
+ * floats on the picture; `rounded-2xl` is the shape the caption's link overlay
+ * matches, so a tap anywhere in the frame belongs to the card.
  *
  * `ground` fills the frame while a photograph loads. Use it on light sections
  * (sand); on the ink section a cream block would flash, so those frames are
@@ -119,16 +119,19 @@ export function CardGrid({
 export function CardMedia({
   children,
   ground,
+  aspect = "4/3",
   className,
 }: {
   children: React.ReactNode;
   ground?: "sand";
+  aspect?: "4/3" | "3/4";
   className?: string;
 }) {
   return (
     <div
       className={cx(
-        "relative aspect-[4/3] overflow-hidden rounded-2xl",
+        "relative overflow-hidden rounded-2xl",
+        aspect === "3/4" ? "aspect-[3/4]" : "aspect-[4/3]",
         ground === "sand" && "bg-sand",
         className,
       )}

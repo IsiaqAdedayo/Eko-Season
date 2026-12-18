@@ -76,7 +76,9 @@ export function Pagination({
   };
 
   return (
-    <nav aria-label="Pages" className="mt-8 flex items-center gap-2">
+    // Wrapping, not one long row: eight page numbers plus the arrows ran 26px
+    // past a 390px phone and scrolled the whole page sideways.
+    <nav aria-label="Pages" className="mt-8 flex flex-wrap items-center gap-2">
       {page > 1 && item(page - 1, "←", "Previous page")}
       {Array.from({ length: pageCount }, (_, i) => i + 1).map((n) =>
         item(n, n, `Page ${n}`),

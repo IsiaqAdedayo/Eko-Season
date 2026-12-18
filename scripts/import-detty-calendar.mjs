@@ -31,6 +31,21 @@ import { fileURLToPath } from "node:url";
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const args = process.argv.slice(2);
 const CHECK = args.includes("--check");
+/**
+ * A night that has happened is not calendar drift.
+ *
+ * The weekly scrape drops finished shows, so by design the file loses the
+ * calendar's early rows as the season runs. Demanding them back would make the
+ * check fail every Monday after the first show, which is how a real drift gets
+ * ignored. `--today=YYYY-MM-DD` pins the day for the regression test.
+ */
+const todayArg = args.find((arg) => arg.startsWith("--today="))?.split("=")[1];
+const TODAY =
+  todayArg && /^\d{4}-\d{2}-\d{2}$/.test(todayArg)
+    ? todayArg
+    : new Intl.DateTimeFormat("en-CA", { timeZone: "Africa/Lagos" }).format(
+        new Date(),
+      );
 const dataFlag = args.indexOf("--data");
 const DATA_FILE =
   dataFlag >= 0 && args[dataFlag + 1]
@@ -417,8 +432,12 @@ async function main() {
   const aliasIds = new Set(ALIASES.map((row) => row.id));
 
   const problems = [];
+  /** Over once its last night has passed. */
+  const over = (row) => (row.endDate ?? row.date) < TODAY;
+  const pastRows = CALENDAR.filter(over).length;
 
   for (const row of CALENDAR) {
+    if (over(row)) continue;
     const existing = byId.get(row.id);
     if (!existing) {
       problems.push({ row, kind: "missing", changes: [] });
@@ -433,15 +452,25 @@ async function main() {
   }
 
   for (const alias of ALIASES) {
+    if (over(alias)) continue;
     if (!byId.has(alias.id)) problems.push({ row: alias, kind: "alias-missing", changes: [] });
   }
 
+  // A past stray is on its way out with the next refresh, so it is not a
+  // problem to fix by hand.
   const strays = events.filter(
-    (event) => event.source === SOURCE.name && !tableIds.has(event.id) && !aliasIds.has(event.id),
+    (event) =>
+      event.source === SOURCE.name &&
+      !tableIds.has(event.id) &&
+      !aliasIds.has(event.id) &&
+      !over(event),
   );
 
   const summary = () => {
-    console.log(`Calendar: ${CALENDAR.length} rows · ${ALIASES.length} covered by existing rows`);
+    console.log(
+      `Calendar: ${CALENDAR.length} rows · ${ALIASES.length} covered by existing rows` +
+        (pastRows > 0 ? ` · ${pastRows} already past, not checked` : ""),
+    );
     if (strays.length > 0) {
       console.log(`\n${strays.length} row(s) in the file are not on this calendar table:`);
       for (const event of strays) console.log(`  ? ${event.date}  ${event.title}  (${event.id})`);

@@ -51,20 +51,22 @@ export default async function PlacesPage({ searchParams }: PageProps) {
   return (
     <main className="bg-cream text-ink">
       <div className="mx-auto max-w-7xl px-6 pt-8 sm:px-10">
-        <nav className="flex items-center justify-between text-[11px] uppercase tracking-[0.2em] text-muted">
-          <Link href="/" className={`relative transition hover:text-ink ${hitArea}`}>
+        {/* Wraps with a real gap: five labels in one justified row squeezed
+            "Lagos Island" onto two lines on a phone and ran the words together. */}
+        <nav className="flex flex-wrap items-center gap-x-4 gap-y-2 text-[11px] uppercase tracking-[0.2em] text-muted">
+          <Link href="/" className={`relative whitespace-nowrap transition hover:text-ink ${hitArea}`}>
             ← Èkó Season
           </Link>
-          <Link href="/shows" className={`relative transition hover:text-ink ${hitArea}`}>
+          <Link href="/shows" className={`relative whitespace-nowrap transition hover:text-ink ${hitArea}`}>
             Big shows
           </Link>
-          <Link href="/places/area/lekki" className={`relative transition hover:text-ink ${hitArea}`}>
+          <Link href="/places/area/lekki" className={`relative whitespace-nowrap transition hover:text-ink ${hitArea}`}>
             Lekki
           </Link>
-          <Link href="/places/area/lagos-island" className={`relative transition hover:text-ink ${hitArea}`}>
+          <Link href="/places/area/lagos-island" className={`relative whitespace-nowrap transition hover:text-ink ${hitArea}`}>
             Lagos Island
           </Link>
-          <Link href="/places/area/mainland" className={`relative transition hover:text-ink ${hitArea}`}>
+          <Link href="/places/area/mainland" className={`relative whitespace-nowrap transition hover:text-ink ${hitArea}`}>
             Mainland
           </Link>
         </nav>

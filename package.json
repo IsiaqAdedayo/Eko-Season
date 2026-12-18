@@ -5,7 +5,7 @@
   "scripts": {
     "dev": "next dev",
     "check:contrast": "node scripts/check-contrast.mjs",
-    "prebuild": "node scripts/check-contrast.mjs",
+    "prebuild": "node scripts/check-contrast.mjs && node scripts/stamp-past-shows.mjs",
     "build": "next build",
     "start": "next start",
     "scrape:shows": "node scripts/scrape-shows.mjs",
@@ -22,14 +22,16 @@
     "test:calendar": "node scripts/test-calendar-check.mjs",
     "test": "node scripts/check-contrast.mjs && node scripts/validate-data.mjs && node scripts/import-detty-calendar.mjs --check && node scripts/test-movie-parsers.mjs && node scripts/test-show-parsers.mjs && node scripts/test-health.mjs && node scripts/test-calendar-check.mjs",
     "check:health": "node scripts/check-health.mjs",
-    "corrections": "node scripts/corrections.mjs",
+    "corrections": "node --env-file-if-exists=.env.local scripts/corrections.mjs",
     "climate": "node scripts/fetch-climate.mjs",
     "audit:places": "node scripts/place-audit.mjs",
     "audit:photos": "node scripts/photo-audit.mjs",
     "slate:probe": "node scripts/probe-slate.mjs",
-    "import:calendar": "node scripts/import-detty-calendar.mjs"
+    "import:calendar": "node scripts/import-detty-calendar.mjs",
+    "stamp:past": "node scripts/stamp-past-shows.mjs"
   },
   "dependencies": {
+    "@neondatabase/serverless": "^1.2.2",
     "framer-motion": "^12.43.0",
     "next": "^15.5.29",
     "react": "^19.3.1",

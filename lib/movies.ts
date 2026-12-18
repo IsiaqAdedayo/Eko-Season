@@ -24,6 +24,12 @@ export type MovieEvent = {
   note: string | null;
   /** Which cinemas in our place list actually screen this. */
   venueIds: string[];
+  /** Real cover image for the film, when one exists and can be credited. */
+  cover?: string | null;
+  /** Fallback cover image from a source page, when the cover is absent. */
+  coverFallback?: string | null;
+  /** Alt text for the cover image. */
+  coverAlt?: string | null;
 };
 
 export type CinemaRef = {

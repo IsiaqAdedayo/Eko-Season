@@ -89,3 +89,60 @@ export const showFallbackAlt = (showTitle: string, src: string) =>
 
 export type { Credit };
 
+/**
+ * Curated movie entry shape. This is separate from the scraped MovieEvent shape.
+ */
+export type CuratedMovieEntry = {
+  id: string;
+  title: string;
+  playFrom: string;
+  playThrough: string | null;
+  where: string;
+  sourceName: string;
+  sourceUrl: string;
+  note: string;
+  cover: string | null;
+  coverAlt: string | null;
+  coverCredit?: string | null;
+  coverCreditUrl?: string | null;
+};
+
+/**
+ * Shared cover logic.
+ *
+ * A cover is honest only when it does not imply a poster that is not there.
+ *
+ * Cover rule. A real cover is added only when all three checks pass:
+ * 1) the URL returns a real image — a direct fetch gives a usable image, not an
+ *    HTML page;
+ * 2) the image is attributable — the source page is a real cinema, distributor,
+ *    studio, or credited press gallery;
+ * 3) the card credit matches the source — the card's sourceName/sourceUrl and any
+ *    cover credit point to that same source.
+ *
+ * Rule state today: ON for five curated entries with verified TMDB posters.
+ * Entries without a verified cover use a local general cinema illustration,
+ * with the alt text "Illustration only — not the film’s poster."
+ */
+function movieCoverCore(movie: { cover?: string | null; coverAlt?: string | null }) {
+  const cover = movie.cover ?? null;
+  const alt = movie.coverAlt ?? null;
+
+  if (cover) return { src: cover, alt: alt ?? "Movie cover" };
+
+  return {
+    src: "/images/movies-fallback.svg",
+    alt: "Illustration only — not the film’s poster",
+  };
+}
+
+/** Curated list cover — fail closed. No source-page fallback. */
+export function movieCover(movie: Pick<CuratedMovieEntry, "cover" | "coverAlt">) {
+  return movieCoverCore(movie);
+}
+
+/** Scraped slate cover — same honest rule, used on the MovieEvent cards. */
+export function movieEventCover(movie: Pick<import("../lib/movies").MovieEvent, "cover" | "coverAlt">) {
+  return movieCoverCore(movie);
+}
+

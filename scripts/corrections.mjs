@@ -21,6 +21,42 @@ const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const CORRECTIONS = path.join(ROOT, "data", "corrections.json");
 const PLACES = path.join(ROOT, "data", "places.json");
 
+/**
+ * The same store the site writes to: Postgres when a URL is set, the file
+ * otherwise. `npm run corrections` loads .env.local, so the deployed database
+ * is what this command edits.
+ */
+const DATABASE_URL = process.env.DATABASE_URL ?? process.env.POSTGRES_URL ?? null;
+const sql = DATABASE_URL ? (await import("@neondatabase/serverless")).neon(DATABASE_URL) : null;
+
+async function listAll() {
+  await sql`create table if not exists corrections (
+    id text primary key,
+    status text not null,
+    created_at timestamptz not null,
+    record jsonb not null
+  )`;
+  const rows =
+    await sql`select record from corrections order by created_at asc`;
+  return rows.map((row) => row.record);
+}
+
+async function saveOne(item) {
+  if (sql) {
+    await sql`
+      insert into corrections (id, status, created_at, record)
+      values (${item.id}, ${item.status}, ${item.createdAt}, ${JSON.stringify(item)}::jsonb)
+      on conflict (id) do update set status = excluded.status, record = excluded.record
+    `;
+    return;
+  }
+  const items = await readJson(CORRECTIONS, []);
+  await writeJson(
+    CORRECTIONS,
+    items.map((entry) => (entry.id === item.id ? item : entry)),
+  );
+}
+
 const today = () => new Date().toISOString().slice(0, 10);
 
 async function readJson(file, fallback) {
@@ -46,7 +82,7 @@ function short(value, max = 96) {
 }
 
 async function list(args) {
-  const items = await readJson(CORRECTIONS, []);
+  const items = await listAll();
   const showAll = args.includes("--all");
   const rows = showAll ? items : items.filter((item) => item.status !== "resolved");
 
@@ -86,7 +122,7 @@ async function resolve(args) {
 
   const dryRun = args.includes("--dry-run");
   const note = flag(args, "note");
-  const items = await readJson(CORRECTIONS, []);
+  const items = await listAll();
   const item = items.find((entry) => entry.id === id || entry.id.startsWith(id));
 
   if (!item) {
@@ -125,7 +161,7 @@ async function resolve(args) {
     // Recorded so the public log can say what the check moved, not just that
     // something was closed.
     item.verifiedAt = stamped ? stamped.to : null;
-    await writeJson(CORRECTIONS, items);
+    await saveOne(item);
   }
 
   console.log(`${dryRun ? "[dry run] " : ""}${item.id} resolved — ${item.label || item.page}`);

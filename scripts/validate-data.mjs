@@ -50,12 +50,31 @@ async function validateShows() {
     fail(file, null, "importedAt is present but not parseable");
   }
 
+  const today = new Date().toISOString().slice(0, 10);
+  const key = (value) =>
+    String(value ?? "")
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, " ")
+      .trim();
+  /** Two platforms billing one night differently is exactly how a night doubles. */
+  const nights = new Map();
+
   const ids = new Set();
   for (const event of data.events) {
     const id = event.id;
     if (!SLUG.test(id ?? "")) fail(file, id, "id is not a slug");
     if (ids.has(id)) fail(file, id, "duplicate id");
     ids.add(id);
+
+    // A past row is not a listing problem: the refresh drops it.
+    if ((event.endDate ?? event.date) >= today) {
+      const night = `${key(event.title)}|${event.date}`;
+      if (nights.has(night)) {
+        fail(file, id, `same title and date as ${nights.get(night)} — two rows, one night`);
+      } else {
+        nights.set(night, id);
+      }
+    }
 
     if (!event.title || event.title.length < 3) fail(file, id, "missing title");
     if (!isDate(event.date)) fail(file, id, `date is not ISO (${event.date})`);

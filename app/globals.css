@@ -124,6 +124,17 @@ body {
   flex: 1 0 auto;
 }
 
+/* A page shell must never be wider than the screen, however long its widest
+   unbreakable line is. The shell has `mx-auto`, and auto margins switch off a
+   flex item's stretch: every page shell was sized to its longest line instead,
+   which pushed /places 265px past a 390px phone and scrolled the whole page
+   sideways. A full width plus a zero minimum keeps the shell inside the
+   screen; rows meant to scroll keep their own overflow-x. */
+#main > main > * {
+  width: 100%;
+  min-width: 0;
+}
+
 /* Perforated edges for artwork bands that are built from data, not photos. */
 .perforation {
   background-image: repeating-linear-gradient(
