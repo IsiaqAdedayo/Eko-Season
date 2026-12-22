@@ -1,29 +1,29 @@
 {
-  "checkedAt": "2026-12-14T19:04:39.503Z",
+  "checkedAt": "2026-12-21T06:27:15.841Z",
   "sources": [
     {
       "name": "Silverbird Cinemas",
-      "ok": true,
+      "ok": false,
       "films": 0,
-      "error": null
+      "error": "fetch failed"
     },
     {
       "name": "African Movie Database - December 2026",
-      "ok": true,
+      "ok": false,
       "films": 0,
-      "error": null
+      "error": "fetch failed"
     },
     {
       "name": "NaijaSabi - Nollywood Christmas Movies December 2026",
-      "ok": true,
-      "films": 4,
-      "error": null
+      "ok": false,
+      "films": 0,
+      "error": "fetch failed"
     },
     {
       "name": "Nollywood Reporter - Detty December 2026",
-      "ok": true,
+      "ok": false,
       "films": 0,
-      "error": null
+      "error": "fetch failed"
     }
   ]
 }

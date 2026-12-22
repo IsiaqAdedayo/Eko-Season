@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { Analytics } from "@vercel/analytics/next";
 import { Inter, Playfair_Display } from "next/font/google";
 import { HashScroll } from "../components/hash-scroll";
 import { JsonLd } from "../components/json-ld";
@@ -131,6 +132,7 @@ export default function RootLayout({
         </div>
         <ShortlistNotice />
         <ShortlistBar />
+        <Analytics />
       </body>
     </html>
   );

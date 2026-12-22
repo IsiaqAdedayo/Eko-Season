@@ -1,53 +1,53 @@
 {
-  "checkedAt": "2026-12-14T19:03:27.254Z",
+  "checkedAt": "2026-12-21T06:27:15.764Z",
   "sources": [
     {
       "name": "Detty December Fest",
-      "ok": true,
-      "events": 12,
-      "error": null
+      "ok": false,
+      "events": 0,
+      "error": "fetch failed"
     },
     {
       "name": "Tikkets Lagos",
-      "ok": true,
-      "events": 11,
-      "error": null
+      "ok": false,
+      "events": 0,
+      "error": "fetch failed"
     },
     {
       "name": "Shows.ng — Lagos",
-      "ok": true,
-      "events": 5,
-      "error": null
+      "ok": false,
+      "events": 0,
+      "error": "fetch failed"
     },
     {
       "name": "Tix · Dot360",
-      "ok": true,
-      "events": 9,
-      "error": null
+      "ok": false,
+      "events": 0,
+      "error": "fetch failed"
     },
     {
       "name": "Eventbrite Lagos — parties",
-      "ok": true,
-      "events": 28,
-      "error": null
+      "ok": false,
+      "events": 0,
+      "error": "fetch failed"
     },
     {
       "name": "Eventbrite Lagos — nightlife",
-      "ok": true,
-      "events": 23,
-      "error": null
+      "ok": false,
+      "events": 0,
+      "error": "fetch failed"
     },
     {
       "name": "Eventbrite Lagos — music",
-      "ok": true,
-      "events": 19,
-      "error": null
+      "ok": false,
+      "events": 0,
+      "error": "fetch failed"
     },
     {
       "name": "Eventbrite Lagos — free",
-      "ok": true,
-      "events": 16,
-      "error": null
+      "ok": false,
+      "events": 0,
+      "error": "fetch failed"
     }
   ],
   "history": {

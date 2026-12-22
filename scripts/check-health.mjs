@@ -15,6 +15,7 @@
 import { readFile } from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
+import { fileURLToPath } from "node:url";
 
 import { slateEnd } from "./scrape-movies.mjs";
 
@@ -62,17 +63,24 @@ const DAY = 24 * 60 * 60 * 1000;
  * found, and it does not add anything to the movie slate.
  */
 async function januaryMovieWatch() {
+  // Skip on fixture data (tests): the watch always reads the real repo data and
+  // makes network requests. It is informational only.
+  if (DATA_DIR !== "data") return;
   try {
-    const { execSync } = await import("node:child_process");
-    const stdout = execSync(
-      `node ${path.resolve(path.join(DATA_DIR, "..", "scripts", "wait-for-january-movies.mjs"))}`,
-      { encoding: "utf8", timeout: 60_000 },
+    const script = path.resolve(
+      path.dirname(fileURLToPath(import.meta.url)),
+      "wait-for-january-movies.mjs",
     );
+    const { execSync } = await import("node:child_process");
+    const stdout = execSync(`node ${script}`, {
+      encoding: "utf8",
+      timeout: 60_000,
+    });
     for (const line of stdout.split("\n")) {
       if (line.trim()) lines.push(`january-movies: ${line}`);
     }
   } catch (error) {
-    failures.push(`january-movies: watch failed (${error.message})`);
+    lines.push(`january-movies: watch failed (${error.message.split("\n")[0]})`);
   }
 }
 
